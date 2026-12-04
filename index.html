@@ -37,13 +37,24 @@
   .empty { color:var(--mute); font-size:14px; }
   input[type=search] { width:100%; font-size:16px; padding:10px 12px; border:1px solid var(--line); border-radius:10px; }
   .err { color:#c0392b; }
+  .todo { display:flex; gap:10px; align-items:flex-start; padding:10px 0; border-top:1px solid var(--line); }
+  .card h2 + .todo { border-top:0; }
+  .chk { flex:none; width:28px; height:28px; border-radius:50%; border:2px solid #b8c0d4; background:#fff; margin-top:1px; font-size:16px; line-height:24px; text-align:center; color:#fff; padding:0; }
+  .chk.on { background:#3aa76d; border-color:#3aa76d; }
+  .todo .body { flex:1; min-width:0; }
+  .todo.done .t { text-decoration:line-through; color:var(--mute); font-weight:400; }
+  .acts { display:flex; gap:6px; margin-top:6px; flex-wrap:wrap; }
+  .acts button { border:1px solid var(--line); background:var(--bg); border-radius:14px; padding:4px 10px; font-size:13px; color:var(--ink); }
+  .orig { white-space:pre-wrap; background:var(--bg); border-radius:8px; padding:8px 10px; font-size:13px; margin-top:6px; color:#3c4356; max-height:260px; overflow:auto; }
+  .count { color:var(--mute); font-weight:400; font-size:13px; }
 </style>
 </head>
 <body>
 <header>
   <h1>🔐 我的秘書</h1>
   <nav>
-    <button data-tab="cal" class="on">月曆</button>
+    <button data-tab="todo" class="on">待辦</button>
+    <button data-tab="cal">月曆</button>
     <button data-tab="rec">紀錄</button>
     <button data-tab="search">搜尋</button>
   </nav>
@@ -71,6 +82,12 @@
     if (!r.ok) throw new Error(j.error || r.status);
     return j;
   }
+  async function act(body) {
+    const r = await fetch(SEC_CONFIG.apiUrl, { method: "POST", headers: { "x-token": token, "content-type": "application/json" }, body: JSON.stringify(body) });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || r.status);
+    return j;
+  }
   const evHtml = (e, withDate) => {
     const s = tp(e.starts_at);
     const time = e.all_day ? "整天" : e.ends_at ? `${s.hm}–${tp(e.ends_at).hm}` : s.hm;
@@ -80,12 +97,66 @@
     const tag = t.urgent && t.important ? "🔴" : t.important ? "🟠" : t.urgent ? "🟡" : "⚪";
     const bits = [];
     if (t.due_date) bits.push(`期限 ${md(t.due_date)}（${wdOf(t.due_date)}）`);
-    if (t.waiting_on) bits.push(`等 ${esc(t.waiting_on)} 回報`);
+    if (t.waiting_on) bits.push(`⏳ 等 ${esc(t.waiting_on)}`);
     if (t.done_at) bits.push(`完成於 ${tp(t.done_at).md}`);
     return `<div class="item"><div class="t">${t.done_at ? "✅" : tag} #${t.id} ${esc(t.title)}</div>${bits.length ? `<div class="m">${bits.join(" ・ ")}</div>` : ""}</div>`;
   };
   const list = (title, items, fn, empty) =>
     `<div class="card"><h2>${title}</h2>${items.length ? items.map(fn).join("") : `<div class="empty">${empty}</div>`}</div>`;
+
+  // ---- 待辦（今天・本週・等待中，可打勾） ----
+  const addDays = (d, n) => new Date(new Date(d+"T00:00:00Z").getTime() + n*86400e3).toISOString().slice(0,10);
+  const rank = (t) => (t.urgent && t.important ? 0 : t.important ? 1 : t.urgent ? 2 : 3);
+  const byRank = (a, b) => rank(a) - rank(b) || (a.due_date ?? "9999").localeCompare(b.due_date ?? "9999") || a.created_at.localeCompare(b.created_at);
+  let openOrig = new Set();
+  async function renderTodo() {
+    if (!main.querySelector(".todo")) main.innerHTML = `<div class="card empty">載入中…</div>`;
+    const d = await api({ view: "todos" });
+    const today = d.today, week = addDays(today, 6);
+    const fw = Object.fromEntries(d.forwards.map((f) => [f.id, f]));
+    const g = { today: [], week: [], waiting: [], later: [] };
+    [...d.open].sort(byRank).forEach((t) => {
+      if (t.waiting_on) g.waiting.push(t);
+      else if (t.due_date && t.due_date <= today) g.today.push(t);
+      else if (t.due_date && t.due_date <= week) g.week.push(t);
+      else g.later.push(t);
+    });
+    const row = (t) => {
+      const tag = t.urgent && t.important ? "🔴" : t.important ? "🟠" : t.urgent ? "🟡" : "";
+      const bits = [];
+      if (t.due_date) bits.push(t.due_date < today && !t.done_at ? `<span class="err">已過期 ${md(t.due_date)}</span>` : `期限 ${md(t.due_date)}（${wdOf(t.due_date)}）`);
+      if (t.waiting_on) bits.push(`⏳ 等 ${esc(t.waiting_on)}`);
+      const f = t.forward_id && fw[t.forward_id];
+      if (f) bits.push(`📨 轉傳${f.sender ? `自 ${esc(f.sender)}` : ""}`);
+      const acts = t.done_at ? "" : `<div class="acts">
+          <button data-act="${t.waiting_on ? "unwait" : "wait"}" data-id="${t.id}">${t.waiting_on ? "不用等了" : "⏳ 在等別人"}</button>
+          ${f ? `<button data-orig="${t.id}">${openOrig.has(t.id) ? "收起原文" : "📨 看原文"}</button>` : ""}
+        </div>`;
+      return `<div class="todo${t.done_at ? " done" : ""}">
+        <button class="chk${t.done_at ? " on" : ""}" data-act="${t.done_at ? "undone" : "done"}" data-id="${t.id}" aria-label="${t.done_at ? "取消完成" : "完成"}">${t.done_at ? "✓" : ""}</button>
+        <div class="body"><div class="t">${tag ? tag + " " : ""}${esc(t.title)} <span class="count">#${t.id}</span></div>
+        ${bits.length ? `<div class="m">${bits.join(" ・ ")}</div>` : ""}${acts}
+        ${f && openOrig.has(t.id) ? `<div class="orig">${esc(f.text)}</div>` : ""}</div></div>`;
+    };
+    const sec = (title, items, empty) => `<div class="card"><h2>${title} <span class="count">${items.length}</span></h2>${items.length ? items.map(row).join("") : `<div class="empty">${empty}</div>`}</div>`;
+    main.innerHTML =
+      sec("📌 今天", g.today, "今天沒有到期的待辦。") +
+      sec("📆 本週", g.week, "這 7 天沒有到期的待辦。") +
+      sec("⏳ 等待中", g.waiting, "沒有在等別人的事。") +
+      (g.later.length ? sec("🗂 之後／沒期限", g.later, "") : "") +
+      (d.done.length ? sec("✅ 今天完成", d.done, "") : "");
+    main.querySelectorAll("[data-act]").forEach((b) => b.onclick = async () => {
+      b.disabled = true;
+      try {
+        const body = { action: b.dataset.act, id: +b.dataset.id };
+        if (body.action === "wait") { const who = prompt("在等誰？（可以空白）", ""); if (who === null) { b.disabled = false; return; } body.who = who; }
+        await act(body); await renderTodo();
+      } catch (e) { alert("沒成功：" + e.message); b.disabled = false; }
+    });
+    main.querySelectorAll("[data-orig]").forEach((b) => b.onclick = () => {
+      const id = +b.dataset.orig; openOrig.has(id) ? openOrig.delete(id) : openOrig.add(id); renderTodo();
+    });
+  }
 
   // ---- 月曆 ----
   let month = todayStr().slice(0,7), sel = todayStr();
@@ -151,13 +222,13 @@
   async function go(fn) {
     try { await fn(); } catch (e) { main.innerHTML = `<div class="card err">讀取失敗：${esc(e.message)}<br>請從 LINE 秘書的「開啟網站」重新打開。</div>`; }
   }
-  const tabs = { cal: renderCal, rec: renderRec, search: renderSearch };
+  const tabs = { todo: renderTodo, cal: renderCal, rec: renderRec, search: renderSearch };
   document.querySelectorAll("nav button").forEach((b) => b.onclick = () => {
     document.querySelectorAll("nav button").forEach((x) => x.classList.toggle("on", x === b));
     go(tabs[b.dataset.tab]);
   });
   if (!token) main.innerHTML = `<div class="card">請從 LINE 秘書的「開啟網站」按鈕打開這個網頁。</div>`;
-  else go(renderCal);
+  else go(renderTodo);
 })();
 </script>
 </body>
