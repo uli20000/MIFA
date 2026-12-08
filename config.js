@@ -1,1 +1,1 @@
-window.SEC_CONFIG = { apiUrl: "https://xxtknfefwufuvvrowgfc.supabase.co/functions/v1/sec-api" };
+window.SEC_CONFIG = { apiUrl: "https://vsezvxjuwwprvjxoeavl.supabase.co/functions/v1/sec-api" };
