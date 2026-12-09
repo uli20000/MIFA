@@ -48,7 +48,7 @@
   .orig { white-space:pre-wrap; background:var(--soft2); border-radius:12px; padding:10px 12px; font-size:13px; margin-top:6px; color:#4a5566; max-height:260px; overflow:auto; }
   .count { color:var(--mute); font-weight:400; font-size:12px; }
   /* ---- 總覽 ---- */
-  .hero { display:flex; justify-content:space-between; align-items:flex-end; background:var(--accent); color:#fff; }
+  .hero { background:var(--accent); color:#fff; }
   .hero .m { color:rgba(255,255,255,.7); }
   .hero .big { font-size:26px; font-weight:600; letter-spacing:.5px; }
   .stat { text-align:right; }
@@ -84,6 +84,49 @@
   .bar i { display:block; width:100%; max-width:36px; background:var(--soft); border-radius:10px; min-height:4px; margin-bottom:4px; }
   .bar.hi i { background:var(--accent); }
   .bar b { color:var(--ink); font-size:11px; font-weight:500; margin-bottom:4px; }
+  .hero .row { align-items:center; }
+  .ring { flex:none; width:64px; height:64px; border-radius:50%; background:conic-gradient(#fff 0 var(--p), rgba(255,255,255,.25) 0); display:grid; place-items:center; }
+  .ring i { width:50px; height:50px; border-radius:50%; background:var(--accent); display:grid; place-items:center; font-style:normal; font-weight:600; font-size:16px; }
+  .chips { display:flex; gap:6px; margin-top:14px; flex-wrap:wrap; }
+  .chip { background:rgba(255,255,255,.18); color:#fff; border-radius:10px; padding:5px 10px; font-size:13px; text-decoration:none; }
+  .chip.r { background:#fff; color:#c0574f; font-weight:600; }
+  .od .m b { color:#c0574f; font-weight:600; }
+  .od .chk { border-color:#e2b3ae; }
+  .tl { display:flex; gap:12px; padding:10px 0; border-top:1px solid var(--line); }
+  .card h2 + .tl { border-top:0; padding-top:0; }
+  .tl .dd { flex:none; width:44px; text-align:center; }
+  .tl .dd b { display:block; font-size:18px; font-weight:600; }
+  .tl .dd small { color:var(--mute); font-size:11px; }
+  .tl.now .dd b, .tl.now .dd small { color:var(--accent); }
+  .tl .evs { flex:1; min-width:0; padding-top:2px; }
+  .ev { font-size:14px; margin:2px 0 4px; }
+  .ev span { display:inline-block; min-width:42px; color:var(--mute); font-size:12px; }
+  .ev em { font-style:normal; color:var(--mute); font-size:12px; }
+  .hbs { display:flex; gap:8px; }
+  .hb { flex:1; min-width:0; border:0; border-radius:16px; padding:12px 4px; background:var(--soft2); color:var(--ink); font-size:14px; text-align:center; }
+  .hb.on { background:var(--accent); color:#fff; }
+  .hb .he { display:block; font-size:22px; margin-bottom:2px; }
+  .hb small { display:block; font-size:11px; opacity:.7; margin-top:2px; }
+  .wk { display:grid; grid-template-columns:28px repeat(7,1fr); gap:5px; align-items:center; margin-top:16px; }
+  .wk span { text-align:center; color:var(--mute); font-size:11px; }
+  .wk .wl { font-size:14px; text-align:center; }
+  .wk .c { height:18px; border-radius:9px; background:var(--soft2); border:0; padding:0; }
+  .wk .c.on { background:var(--accent); }
+  .wk .c.td { box-shadow:inset 0 0 0 1.5px var(--accent); }
+  .wk .c:disabled { background:transparent; box-shadow:inset 0 0 0 1px var(--line); }
+  .more { display:block; margin:12px auto 0; border:0; background:none; color:var(--mute); font-size:13px; }
+  .gantt { margin-top:10px; }
+  .fab { position:fixed; right:18px; bottom:calc(18px + env(safe-area-inset-bottom)); width:56px; height:56px; border-radius:50%; border:0; background:var(--accent); color:#fff; font-size:30px; line-height:56px; padding:0; box-shadow:0 4px 14px rgba(44,54,68,.25); z-index:3; }
+  .sheet { position:fixed; inset:0; background:rgba(44,54,68,.35); display:flex; align-items:flex-end; z-index:4; }
+  .sheet .card { width:100%; max-width:720px; margin:0 auto; border-radius:20px 20px 0 0; padding-bottom:calc(18px + env(safe-area-inset-bottom)); }
+  .addrow { display:flex; gap:8px; }
+  .addrow input { flex:1; min-width:0; border:0; background:var(--soft2); border-radius:12px; padding:12px; font-size:16px; outline:none; }
+  .addrow button { border:0; background:var(--accent); color:#fff; border-radius:12px; padding:0 16px; font-size:15px; }
+  .pills { display:flex; gap:6px; flex-wrap:wrap; margin-top:10px; align-items:center; }
+  .pill { border:0; background:var(--soft); color:var(--ink); border-radius:10px; padding:6px 12px; font-size:13px; }
+  .pill.on { background:var(--accent); color:#fff; }
+  .pills input[type=date] { border:0; background:var(--soft); border-radius:10px; padding:5px 8px; font-size:13px; color:var(--ink); font-family:inherit; }
+  main { padding-bottom:90px; }
 </style>
 </head>
 <body>
@@ -199,6 +242,7 @@
   // ---- 總覽（個人儀表板） ----
   const money = (n) => "$" + Math.round(n).toLocaleString("en-US");
   const HCOLORS = ["#5f7896", "#9fb1c7", "#7f93ad", "#c2cedc", "#46607d"];
+  let showMonth = false;
   async function renderDash() {
     if (!main.querySelector(".hero")) main.innerHTML = `<div class="card empty">載入中…</div>`;
     const d = await api({ view: "dashboard" });
@@ -209,10 +253,24 @@
     const focus = [...d.open, ...d.done_today].filter((t) => t.focus_date === today);
     const diff = d.done_week - d.done_last_week;
 
-    // 1. 標頭：今天、本週完成
-    let html = `<div class="card hero"><div><div class="m">今天</div><div class="big">${md(today)}（${wdOf(today)}）</div></div>
-      <div class="stat"><div class="m">本週完成</div><b>${d.done_week}</b> 件
-      <div class="m">上週 ${d.done_last_week} 件 ${diff > 0 ? `<span class="up">▲${diff}</span>` : diff < 0 ? `<span class="down">▼${-diff}</span>` : ""}</div></div></div>`;
+    // 1. 標頭：今天還有幾件＋進度環＋提醒標籤
+    const ago = (iso) => Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 86400e3));
+    const overdue = open.filter((t) => t.due_date && t.due_date < today).sort((a, b) => a.due_date.localeCompare(b.due_date));
+    const fDone = focus.filter((t) => t.done_at).length, fLeft = focus.length - fDone;
+    const evToday = d.events.filter((e) => tp(e.starts_at).date === today).length;
+    const chase = waiting.filter((t) => ago(t.created_at) >= 3).length;
+    const pct = focus.length ? Math.round(fDone / focus.length * 100) : 0;
+    const daysLate = (ds) => Math.round((Date.parse(today) - Date.parse(ds)) / 86400e3);
+    let html = `<div class="card hero"><div class="row"><div><div class="m">${md(today)}（${wdOf(today)}）</div>
+      <div class="big">${!focus.length ? "還沒選 3 件事" : fLeft ? `今天還有 ${fLeft} 件` : "今天都完成了"}</div></div>
+      <div class="ring" style="--p:${pct}%"><i>${fDone}/${focus.length || 3}</i></div></div>
+      <div class="chips">${overdue.length ? `<a class="chip r" href="#overdue">過期 ${overdue.length}</a>` : ""}${evToday ? `<span class="chip">行程 ${evToday}</span>` : ""}${chase ? `<a class="chip" href="#waiting">該追 ${chase}</a>` : ""}
+      <span class="chip">本週完成 ${d.done_week}${diff > 0 ? ` ▲${diff}` : diff < 0 ? ` ▼${-diff}` : ""}</span></div></div>`;
+
+    // 1b. 已過期
+    if (overdue.length) html += `<div class="card" id="overdue"><h2>已過期 <span class="count">${overdue.length}</span></h2>${overdue.map((t) => `
+      <div class="todo od"><button class="chk" data-act="done" data-id="${t.id}"></button>
+      <div class="body"><div class="t">${esc(t.title)} <span class="count">#${t.id}</span></div><div class="m"><b>過期 ${daysLate(t.due_date)} 天</b> ・ ${md(t.due_date)}</div></div></div>`).join("")}</div>`;
 
     // 2. 今天 3 件事（可打勾）
     html += `<div class="card"><h2>今天 3 件事</h2>${focus.length ? focus.map((t) => `
@@ -228,25 +286,41 @@
     }).join("")}</div></div>`;
 
     // 4. 等別人回報
-    const ago = (iso) => Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 86400e3));
-    html += `<div class="card"><h2>等別人回報 <span class="count">${waiting.length}</span></h2>${waiting.length ? waiting.map((t) => {
+    html += `<div class="card" id="waiting"><h2>等別人回報 <span class="count">${waiting.length}</span></h2>${waiting.length ? waiting.map((t) => {
       const n = ago(t.created_at);
       return `<div class="item"><div class="t">${esc(t.title)}</div><div class="m">等 ${esc(t.waiting_on)} ・ ${n ? `交辦 ${n} 天` : "今天交辦"}${n >= 3 ? ` ・ <span style="color:var(--accent);font-weight:600">該追了</span>` : ""}</div></div>`;
     }).join("") : `<div class="empty">沒有在等別人的事。</div>`}</div>`;
 
-    // 5. 本週行程（7 天）
+    // 5. 這 7 天（直式，只列有事的天）
     const week = [...Array(7)].map((_, i) => addDays(today, i));
-    html += `<div class="card"><h2>這 7 天</h2><div class="days">${week.map((ds) => {
-      const evs = d.events.filter((e) => tp(e.starts_at).date === ds);
-      return `<div class="day${ds === today ? " now" : ""}"><div class="h">${wdOf(ds)}<br>${md(ds)}</div>${evs.map((e) => `<div class="e" title="${esc(e.title)}">${e.all_day ? "" : tp(e.starts_at).hm + "<br>"}${esc(e.title)}</div>`).join("")}</div>`;
-    }).join("")}</div></div>`;
+    const tl = week.map((ds) => {
+      const evs = d.events.filter((e) => tp(e.starts_at).date === ds).sort((a, b) => (b.all_day - a.all_day) || a.starts_at.localeCompare(b.starts_at));
+      const dues = ds === today ? [] : open.filter((t) => t.due_date === ds);
+      if (!evs.length && !dues.length) return "";
+      return `<div class="tl${ds === today ? " now" : ""}"><div class="dd"><b>${+ds.slice(8)}</b><small>${ds === today ? "今天" : "週" + wdOf(ds)}</small></div><div class="evs">
+        ${evs.map((e) => `<div class="ev"><span>${e.all_day ? "整天" : tp(e.starts_at).hm}</span>${esc(e.title)}${e.location ? ` <em>${esc(e.location)}</em>` : ""}</div>`).join("")}
+        ${dues.map((t) => `<div class="ev"><span>期限</span>${esc(t.title)}</div>`).join("")}</div></div>`;
+    }).join("");
+    html += `<div class="card"><h2>這 7 天</h2>${tl || `<div class="empty">這 7 天沒有行程。</div>`}</div>`;
 
-    // 6. 習慣打卡（甘特圖：連續打卡連成一條）
+    // 6. 習慣：今天一鍵打卡＋最近 7 天（整月收起）
     const has = new Set(d.checks.map((c) => `${c.habit_id}|${c.day}`));
     const dayStr = (i) => `${d.month}-${String(i).padStart(2, "0")}`;
     const streak = (hid) => { let n = 0, ds = today; if (!has.has(`${hid}|${ds}`)) ds = addDays(ds, -1); while (has.has(`${hid}|${ds}`)) { n++; ds = addDays(ds, -1); } return n; };
-    html += `<div class="card"><h2>本月習慣 <span class="count">・點圓點補打或取消</span></h2>
-      ${d.habits.length ? `<div class="gantt"><div class="ghead">${[...Array(days)].map((_, i) => `<span>${i + 1}</span>`).join("")}</div>
+    const last7 = [...Array(7)].map((_, i) => addDays(today, i - 6));
+    html += `<div class="card"><h2>今天的習慣</h2>
+      ${d.habits.length ? `<div class="hbs">${d.habits.map((h) => {
+        const on = has.has(`${h.id}|${today}`);
+        return `<button class="hb${on ? " on" : ""}" data-h="${h.id}" data-d="${today}" data-on="${on ? 1 : 0}"><span class="he">${esc(h.emoji ?? "")}</span>${esc(h.name)}${on ? " ✓" : ""}<small>連續 ${streak(h.id)} 天</small></button>`;
+      }).join("")}</div>
+      <div class="wk"><span></span>${last7.map((ds) => `<span>${ds === today ? "今" : wdOf(ds)}</span>`).join("")}
+      ${d.habits.map((h) => `<div class="wl">${esc(h.emoji || h.name.slice(0, 1))}</div>${last7.map((ds) => {
+        const inMonth = ds.startsWith(d.month), on = has.has(`${h.id}|${ds}`);
+        return `<button class="c${on ? " on" : ""}${ds === today ? " td" : ""}" ${inMonth ? `data-h="${h.id}" data-d="${ds}" data-on="${on ? 1 : 0}"` : "disabled"}></button>`;
+      }).join("")}`).join("")}</div>
+      <button class="more" id="hmonth">${showMonth ? "收起整月" : "看整月 ›"}</button>
+      ${showMonth ? `<div class="gantt">
+      <div class="ghead">${[...Array(days)].map((_, i) => `<span>${i + 1}</span>`).join("")}</div>
       ${d.habits.map((h, k) => {
         const color = HCOLORS[k % HCOLORS.length];
         const cnt = d.checks.filter((c) => c.habit_id === h.id).length;
@@ -257,8 +331,8 @@
           return `<button class="gcell${on ? " on" : ""}${l ? " l" : ""}${r ? " r" : ""}${ds === today ? " today" : ""}${fut ? " future" : ""}" ${fut ? "disabled" : `data-h="${h.id}" data-d="${ds}" data-on="${on ? 1 : 0}"`} style="--hc:${color}"></button>`;
         }).join("");
         return `<div class="grow"><div class="glabel">${esc(h.emoji ?? "")}${esc(h.name)}</div>${cells}</div>
-          <div class="m" style="margin:0 0 12px 64px;font-size:12px">本月 ${cnt} 天 ・ 連續 ${streak(h.id)} 天</div>`;
-      }).join("")}</div>` : `<div class="empty">還沒有設定習慣。</div>`}</div>`;
+          <div class="m" style="margin:0 0 12px 64px;font-size:12px">本月 ${cnt} 天</div>`;
+      }).join("")}</div>` : ""}` : `<div class="empty">還沒有設定習慣。</div>`}</div>`;
 
     // 7. 本月花費
     const total = d.expenses.reduce((a, x) => a + Number(x.amount), 0);
@@ -278,11 +352,12 @@
       try { await act({ action: b.dataset.act, id: +b.dataset.id }); await renderDash(); }
       catch (e) { alert("沒成功：" + e.message); b.disabled = false; }
     });
-    main.querySelectorAll(".gcell[data-h]").forEach((b) => b.onclick = async () => {
+    main.querySelectorAll("[data-h]").forEach((b) => b.onclick = async () => {
       b.disabled = true;
       try { await act({ action: b.dataset.on === "1" ? "habit_uncheck" : "habit_check", habit_id: +b.dataset.h, day: b.dataset.d }); await renderDash(); }
       catch (e) { alert("沒成功：" + e.message); b.disabled = false; }
     });
+    document.getElementById("hmonth")?.addEventListener("click", () => { showMonth = !showMonth; renderDash(); });
     const g = main.querySelector(".gantt"); if (g) g.scrollLeft = Math.max(0, (+today.slice(8) - 9) * 23);
   }
 
@@ -355,8 +430,35 @@
     document.querySelectorAll("nav button").forEach((x) => x.classList.toggle("on", x === b));
     go(tabs[b.dataset.tab]);
   });
+  // ---- 新增待辦（右下角＋） ----
+  const fab = document.createElement("button");
+  fab.className = "fab"; fab.textContent = "+"; fab.setAttribute("aria-label", "新增待辦");
+  fab.onclick = () => {
+    const f = { important: false, urgent: false, focus: false };
+    const sh = document.createElement("div"); sh.className = "sheet";
+    sh.innerHTML = `<div class="card"><h2>新增待辦</h2>
+      <div class="addrow"><input id="nt" placeholder="要做什麼？" enterkeyhint="done"><button id="nok">加入</button></div>
+      <div class="pills"><button class="pill" data-k="important">重要</button><button class="pill" data-k="urgent">緊急</button><button class="pill" data-k="focus">今天 3 件事</button><input type="date" id="nd" aria-label="期限"></div></div>`;
+    document.body.appendChild(sh);
+    const input = sh.querySelector("#nt"); input.focus();
+    sh.onclick = (e) => { if (e.target === sh) sh.remove(); };
+    sh.querySelectorAll(".pill").forEach((p) => p.onclick = () => { f[p.dataset.k] = !f[p.dataset.k]; p.classList.toggle("on", f[p.dataset.k]); });
+    const ok = sh.querySelector("#nok");
+    const submit = async () => {
+      const title = input.value.trim(); if (!title) return input.focus();
+      ok.disabled = true;
+      try {
+        await act({ action: "add", title, important: f.important, urgent: f.urgent, focus: f.focus, due_date: sh.querySelector("#nd").value || null });
+        sh.remove();
+        const on = document.querySelector("nav button.on"); go(tabs[on ? on.dataset.tab : "dash"]);
+      } catch (e) { alert("沒成功：" + e.message); ok.disabled = false; }
+    };
+    ok.onclick = submit;
+    input.onkeydown = (e) => { if (e.key === "Enter" && !e.isComposing) submit(); };
+  };
+
   if (!token) main.innerHTML = `<div class="card">請從 LINE 秘書的「開啟網站」按鈕打開這個網頁。</div>`;
-  else go(renderDash);
+  else { go(renderDash); document.body.appendChild(fab); }
 })();
 </script>
 </body>
