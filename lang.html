@@ -29,9 +29,11 @@
 </head>
 <body>
 <div id="app"><div class="msg">載入中…</div></div>
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <script>
+const LIFF_ID = "2013092517-wwvEjUAN";
 const API = "https://vsezvxjuwwprvjxoeavl.supabase.co/functions/v1/tr-webhook?api=lang";
-const t = new URLSearchParams(location.search).get("t") || "";
+let t = "";
 const app = document.getElementById("app");
 const show = (icon, html) => app.innerHTML = `<div class="msg"><b>${icon}</b>${html}</div>`;
 
@@ -68,11 +70,16 @@ function render(langs, avail) {
       if (r.status === 410) return show("⌛", "連結已過期<br>請回到群組再打「設定」");
       const d = await r.json();
       if (!d.ok) throw 0;
-      show("✅", `已設定<br>${d.names}<br><span style="color:#8a8a8a;font-size:14px">可以關閉這一頁</span>`);
+      show("✅", `已設定<br>${d.names}`);
+      if (window.liff && liff.isInClient && liff.isInClient()) setTimeout(() => liff.closeWindow(), 900);
     } catch { btn.disabled = false; btn.textContent = "送出"; alert("儲存失敗，請再試一次"); }
   };
 }
-load();
+(async () => {
+  try { if (window.liff) await liff.init({ liffId: LIFF_ID }); } catch (e) { console.warn(e); }
+  t = new URLSearchParams(location.search).get("t") || "";
+  load();
+})();
 </script>
 </body>
 </html>
