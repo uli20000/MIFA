@@ -125,8 +125,13 @@
   .pills { display:flex; gap:6px; flex-wrap:wrap; margin-top:10px; align-items:center; }
   .pill { border:0; background:var(--soft); color:var(--ink); border-radius:10px; padding:6px 12px; font-size:13px; }
   .pill.on { background:var(--accent); color:#fff; }
-  .pills input[type=date] { border:0; background:var(--soft); border-radius:10px; padding:5px 8px; font-size:13px; color:var(--ink); font-family:inherit; }
+  .pills input[type=date] { border:0; background:var(--soft); border-radius:10px; padding:4px 8px; font-size:16px; color:var(--ink); font-family:inherit; }
   main { padding-bottom:90px; }
+  .q { cursor:pointer; }
+  .qsheet { max-height:75vh; overflow:auto; }
+  .sheet.top { align-items:flex-start; }
+  .sheet.top .card { border-radius:0 0 20px 20px; padding-top:calc(18px + env(safe-area-inset-top)); padding-bottom:18px; }
+  body.lock { overflow:hidden; }
 </style>
 </head>
 <body>
@@ -282,7 +287,7 @@
     const Q = [["重要又緊急", 0], ["重要不緊急", 1], ["緊急不重要", 2], ["其他", 3]];
     html += `<div class="card"><h2>待辦四象限 <span class="count">${open.length}</span></h2><div class="quad">${Q.map(([name, i]) => {
       const xs = open.filter((t) => quad(t) === i);
-      return `<div class="q q${i}"><h3>${name}<b>${xs.length}</b></h3>${xs.slice(0, 3).map((t) => `<div>#${t.id} ${esc(t.title)}</div>`).join("")}${xs.length > 3 ? `<div class="m">還有 ${xs.length - 3} 件</div>` : ""}</div>`;
+      return `<div class="q q${i}" data-q="${i}"><h3>${name}<b>${xs.length}</b></h3>${xs.slice(0, 3).map((t) => `<div>#${t.id} ${esc(t.title)}</div>`).join("")}${xs.length > 3 ? `<div class="m">還有 ${xs.length - 3} 件</div>` : ""}</div>`;
     }).join("")}</div></div>`;
 
     // 4. 等別人回報
@@ -347,6 +352,20 @@
       : `<div class="empty">這個月還沒有記到花費。金秘書每晚會從刷卡通知自動記。</div>`}</div>`;
 
     main.innerHTML = html;
+    main.querySelectorAll("[data-q]").forEach((el) => el.onclick = () => {
+      const [name, i] = Q[+el.dataset.q], xs = open.filter((t) => quad(t) === i).sort(byRank);
+      const sh = document.createElement("div"); sh.className = "sheet";
+      sh.innerHTML = `<div class="card qsheet"><h2>${name} <span class="count">${xs.length}</span></h2>${xs.length ? xs.map((t) => `
+        <div class="todo"><button class="chk" data-id="${t.id}"></button><div class="body"><div class="t">${esc(t.title)} <span class="count">#${t.id}</span></div>
+        ${t.due_date ? `<div class="m">${t.due_date < today ? `<span class="err">已過期 ${md(t.due_date)}</span>` : `期限 ${md(t.due_date)}（${wdOf(t.due_date)}）`}</div>` : ""}</div></div>`).join("") : `<div class="empty">沒有待辦。</div>`}</div>`;
+      document.body.appendChild(sh); document.body.classList.add("lock");
+      sh.onclick = (e) => { if (e.target === sh) (sh.remove(), document.body.classList.remove("lock")); };
+      sh.querySelectorAll(".chk").forEach((b) => b.onclick = async () => {
+        b.disabled = true;
+        try { await act({ action: "done", id: +b.dataset.id }); b.classList.add("on"); b.textContent = "✓"; b.closest(".todo").classList.add("done"); renderDash(); }
+        catch (e) { alert("沒成功：" + e.message); b.disabled = false; }
+      });
+    });
     main.querySelectorAll("[data-act]").forEach((b) => b.onclick = async () => {
       b.disabled = true;
       try { await act({ action: b.dataset.act, id: +b.dataset.id }); await renderDash(); }
@@ -435,13 +454,13 @@
   fab.className = "fab"; fab.textContent = "+"; fab.setAttribute("aria-label", "新增待辦");
   fab.onclick = () => {
     const f = { important: false, urgent: false, focus: false };
-    const sh = document.createElement("div"); sh.className = "sheet";
+    const sh = document.createElement("div"); sh.className = "sheet top";
     sh.innerHTML = `<div class="card"><h2>新增待辦</h2>
       <div class="addrow"><input id="nt" placeholder="要做什麼？" enterkeyhint="done"><button id="nok">加入</button></div>
       <div class="pills"><button class="pill" data-k="important">重要</button><button class="pill" data-k="urgent">緊急</button><button class="pill" data-k="focus">今天 3 件事</button><input type="date" id="nd" aria-label="期限"></div></div>`;
-    document.body.appendChild(sh);
+    document.body.appendChild(sh); document.body.classList.add("lock");
     const input = sh.querySelector("#nt"); input.focus();
-    sh.onclick = (e) => { if (e.target === sh) sh.remove(); };
+    sh.onclick = (e) => { if (e.target === sh) (sh.remove(), document.body.classList.remove("lock")); };
     sh.querySelectorAll(".pill").forEach((p) => p.onclick = () => { f[p.dataset.k] = !f[p.dataset.k]; p.classList.toggle("on", f[p.dataset.k]); });
     const ok = sh.querySelector("#nok");
     const submit = async () => {
@@ -449,7 +468,7 @@
       ok.disabled = true;
       try {
         await act({ action: "add", title, important: f.important, urgent: f.urgent, focus: f.focus, due_date: sh.querySelector("#nd").value || null });
-        sh.remove();
+        (sh.remove(), document.body.classList.remove("lock"));
         const on = document.querySelector("nav button.on"); go(tabs[on ? on.dataset.tab : "dash"]);
       } catch (e) { alert("沒成功：" + e.message); ok.disabled = false; }
     };
