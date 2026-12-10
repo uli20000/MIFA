@@ -153,6 +153,8 @@
   const h = new URLSearchParams(location.hash.slice(1));
   if (h.get("t")) { localStorage.setItem("sec_token", h.get("t")); history.replaceState(null, "", location.pathname); }
   const token = localStorage.getItem("sec_token");
+  // 同一個分頁改開別人的連結（#t= 換了）時重新載入，不會還顯示上一位的資料
+  addEventListener("hashchange", () => { if (new URLSearchParams(location.hash.slice(1)).get("t")) location.reload(); });
   const main = document.getElementById("main");
   const W = ["日","一","二","三","四","五","六"];
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
@@ -257,6 +259,8 @@
     const open = d.open.filter((t) => !t.waiting_on), waiting = d.open.filter((t) => t.waiting_on);
     const focus = [...d.open, ...d.done_today].filter((t) => t.focus_date === today);
     const diff = d.done_week - d.done_last_week;
+    // 主人（美花）才有晚上 23:00 提問、習慣、記帳；朋友試用版沒有習慣也沒有花費，就不顯示這兩張卡和 23:00 的說明
+    const owner = d.owner ?? (d.habits.length > 0 || d.expenses.length > 0);
 
     // 1. 標頭：今天還有幾件＋進度環＋提醒標籤
     const ago = (iso) => Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 86400e3));
@@ -281,7 +285,7 @@
     html += `<div class="card"><h2>今天 3 件事</h2>${focus.length ? focus.map((t) => `
       <div class="todo${t.done_at ? " done" : ""}"><button class="chk${t.done_at ? " on" : ""}" data-act="${t.done_at ? "undone" : "done"}" data-id="${t.id}">${t.done_at ? "✓" : ""}</button>
       <div class="body"><div class="t">${esc(t.title)} <span class="count">#${t.no ?? t.id}</span></div></div></div>`).join("")
-      : `<div class="empty">還沒選。晚上 23:00 金秘書會問妳，回「明天 3 7 9」就好。</div>`}</div>`;
+      : `<div class="empty">${owner ? "還沒選。晚上 23:00 金秘書會問妳，回「明天 3 7 9」就好。" : "還沒選。在 LINE 打「今天 1 2 3」（填待辦編號）選今天要做的 3 件，或按右下角＋新增時點「今天 3 件事」。"}</div>`}</div>`;
 
     // 3. 四象限
     const Q = [["重要又緊急", 0], ["重要不緊急", 1], ["緊急不重要", 2], ["其他", 3]];
@@ -313,7 +317,7 @@
     const dayStr = (i) => `${d.month}-${String(i).padStart(2, "0")}`;
     const streak = (hid) => { let n = 0, ds = today; if (!has.has(`${hid}|${ds}`)) ds = addDays(ds, -1); while (has.has(`${hid}|${ds}`)) { n++; ds = addDays(ds, -1); } return n; };
     const last7 = [...Array(7)].map((_, i) => addDays(today, i - 6));
-    html += `<div class="card"><h2>今天的習慣</h2>
+    if (owner) html += `<div class="card"><h2>今天的習慣</h2>
       ${d.habits.length ? `<div class="hbs">${d.habits.map((h) => {
         const on = has.has(`${h.id}|${today}`);
         return `<button class="hb${on ? " on" : ""}" data-h="${h.id}" data-d="${today}" data-on="${on ? 1 : 0}"><span class="he">${esc(h.emoji ?? "")}</span>${esc(h.name)}${on ? " ✓" : ""}<small>連續 ${streak(h.id)} 天</small></button>`;
@@ -345,7 +349,7 @@
     d.expenses.forEach((x) => { wk[Math.min(4, Math.floor((+x.spent_on.slice(8) - 1) / 7))] += Number(x.amount); });
     const max = Math.max(...wk, 1);
     const top = [...d.expenses].sort((a, b) => b.amount - a.amount).slice(0, 5);
-    html += `<div class="card"><h2>${m} 月花費 <span class="count">${d.expenses.length} 筆</span></h2>
+    if (owner) html += `<div class="card"><h2>${m} 月花費 <span class="count">${d.expenses.length} 筆</span></h2>
       <div style="font-size:30px;font-weight:600">${money(total)}</div>
       ${d.expenses.length ? `<div class="bars">${wk.map((v, i) => `<div class="bar${v === max && v ? " hi" : ""}"><b>${v ? money(v) : ""}</b><i style="height:${Math.round(v / max * 80)}%"></i>第${i + 1}週</div>`).join("")}</div>
       ${top.map((x) => `<div class="item"><div class="row"><span>${md(x.spent_on)} ${esc(x.merchant ?? "")} <span class="count">${esc(x.source ?? "")}</span></span><b>${money(x.amount)}</b></div></div>`).join("")}`
