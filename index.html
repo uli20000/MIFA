@@ -185,7 +185,7 @@
     if (t.due_date) bits.push(`期限 ${md(t.due_date)}（${wdOf(t.due_date)}）`);
     if (t.waiting_on) bits.push(`⏳ 等 ${esc(t.waiting_on)}`);
     if (t.done_at) bits.push(`完成於 ${tp(t.done_at).md}`);
-    return `<div class="item"><div class="t">${t.done_at ? "✅" : tag} #${t.id} ${esc(t.title)}</div>${bits.length ? `<div class="m">${bits.join(" ・ ")}</div>` : ""}</div>`;
+    return `<div class="item"><div class="t">${t.done_at ? "✅" : tag} #${t.no ?? t.id} ${esc(t.title)}</div>${bits.length ? `<div class="m">${bits.join(" ・ ")}</div>` : ""}</div>`;
   };
   const list = (title, items, fn, empty) =>
     `<div class="card"><h2>${title}</h2>${items.length ? items.map(fn).join("") : `<div class="empty">${empty}</div>`}</div>`;
@@ -220,7 +220,7 @@
         </div>`;
       return `<div class="todo${t.done_at ? " done" : ""}">
         <button class="chk${t.done_at ? " on" : ""}" data-act="${t.done_at ? "undone" : "done"}" data-id="${t.id}" aria-label="${t.done_at ? "取消完成" : "完成"}">${t.done_at ? "✓" : ""}</button>
-        <div class="body"><div class="t">${tag ? tag + " " : ""}${esc(t.title)} <span class="count">#${t.id}</span></div>
+        <div class="body"><div class="t">${tag ? tag + " " : ""}${esc(t.title)} <span class="count">#${t.no ?? t.id}</span></div>
         ${bits.length ? `<div class="m">${bits.join(" ・ ")}</div>` : ""}${acts}
         ${f && openOrig.has(t.id) ? `<div class="orig">${esc(f.text)}</div>` : ""}</div></div>`;
     };
@@ -275,19 +275,19 @@
     // 1b. 已過期
     if (overdue.length) html += `<div class="card" id="overdue"><h2>已過期 <span class="count">${overdue.length}</span></h2>${overdue.map((t) => `
       <div class="todo od"><button class="chk" data-act="done" data-id="${t.id}"></button>
-      <div class="body"><div class="t">${esc(t.title)} <span class="count">#${t.id}</span></div><div class="m"><b>過期 ${daysLate(t.due_date)} 天</b> ・ ${md(t.due_date)}</div></div></div>`).join("")}</div>`;
+      <div class="body"><div class="t">${esc(t.title)} <span class="count">#${t.no ?? t.id}</span></div><div class="m"><b>過期 ${daysLate(t.due_date)} 天</b> ・ ${md(t.due_date)}</div></div></div>`).join("")}</div>`;
 
     // 2. 今天 3 件事（可打勾）
     html += `<div class="card"><h2>今天 3 件事</h2>${focus.length ? focus.map((t) => `
       <div class="todo${t.done_at ? " done" : ""}"><button class="chk${t.done_at ? " on" : ""}" data-act="${t.done_at ? "undone" : "done"}" data-id="${t.id}">${t.done_at ? "✓" : ""}</button>
-      <div class="body"><div class="t">${esc(t.title)} <span class="count">#${t.id}</span></div></div></div>`).join("")
+      <div class="body"><div class="t">${esc(t.title)} <span class="count">#${t.no ?? t.id}</span></div></div></div>`).join("")
       : `<div class="empty">還沒選。晚上 23:00 金秘書會問妳，回「明天 3 7 9」就好。</div>`}</div>`;
 
     // 3. 四象限
     const Q = [["重要又緊急", 0], ["重要不緊急", 1], ["緊急不重要", 2], ["其他", 3]];
     html += `<div class="card"><h2>待辦四象限 <span class="count">${open.length}</span></h2><div class="quad">${Q.map(([name, i]) => {
       const xs = open.filter((t) => quad(t) === i);
-      return `<div class="q q${i}" data-q="${i}"><h3>${name}<b>${xs.length}</b></h3>${xs.slice(0, 3).map((t) => `<div>#${t.id} ${esc(t.title)}</div>`).join("")}${xs.length > 3 ? `<div class="m">還有 ${xs.length - 3} 件</div>` : ""}</div>`;
+      return `<div class="q q${i}" data-q="${i}"><h3>${name}<b>${xs.length}</b></h3>${xs.slice(0, 3).map((t) => `<div>#${t.no ?? t.id} ${esc(t.title)}</div>`).join("")}${xs.length > 3 ? `<div class="m">還有 ${xs.length - 3} 件</div>` : ""}</div>`;
     }).join("")}</div></div>`;
 
     // 4. 等別人回報
@@ -356,7 +356,7 @@
       const [name, i] = Q[+el.dataset.q], xs = open.filter((t) => quad(t) === i).sort(byRank);
       const sh = document.createElement("div"); sh.className = "sheet";
       sh.innerHTML = `<div class="card qsheet"><h2>${name} <span class="count">${xs.length}</span></h2>${xs.length ? xs.map((t) => `
-        <div class="todo"><button class="chk" data-id="${t.id}"></button><div class="body"><div class="t">${esc(t.title)} <span class="count">#${t.id}</span></div>
+        <div class="todo"><button class="chk" data-id="${t.id}"></button><div class="body"><div class="t">${esc(t.title)} <span class="count">#${t.no ?? t.id}</span></div>
         ${t.due_date ? `<div class="m">${t.due_date < today ? `<span class="err">已過期 ${md(t.due_date)}</span>` : `期限 ${md(t.due_date)}（${wdOf(t.due_date)}）`}</div>` : ""}</div></div>`).join("") : `<div class="empty">沒有待辦。</div>`}</div>`;
       document.body.appendChild(sh); document.body.classList.add("lock");
       sh.onclick = (e) => { if (e.target === sh) (sh.remove(), document.body.classList.remove("lock")); };
