@@ -79,6 +79,11 @@
   .gcell.future { background:transparent; box-shadow:inset 0 0 0 1px var(--line); }
   .ghead { display:flex; margin-left:64px; }
   .ghead span { flex:none; width:20px; margin-right:3px; font-size:9px; text-align:center; color:var(--mute); }
+  /* ---- 負債清零 ---- */
+  .pbar { height:12px; background:var(--soft2); border-radius:6px; overflow:hidden; margin:10px 0 4px; }
+  .pbar i { display:block; height:100%; background:var(--accent); border-radius:6px; min-width:4px; }
+  .pbar.sm { height:6px; margin:6px 0 0; }
+  .debt .row button { font-size:13px; padding:4px 12px; flex:none; white-space:nowrap; margin-left:10px; }
   .bars { display:flex; align-items:flex-end; gap:10px; height:110px; margin:14px 0 6px; }
   .bar { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; font-size:11px; color:var(--mute); }
   .bar i { display:block; width:100%; max-width:36px; background:var(--soft); border-radius:10px; min-height:4px; margin-bottom:4px; }
@@ -247,12 +252,21 @@
   }
 
   // ---- 總覽（個人儀表板） ----
+  // 負債清零（2026-12-13）：獨立的 sec-debt 函式
+  async function debtApi(body) {
+    const r = await fetch(SEC_CONFIG.apiUrl.replace(/sec-api$/, "sec-debt"), body
+      ? { method: "POST", headers: { "x-token": token, "content-type": "application/json" }, body: JSON.stringify(body) }
+      : { headers: { "x-token": token } });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || r.status);
+    return j;
+  }
   const money = (n) => "$" + Math.round(n).toLocaleString("en-US");
   const HCOLORS = ["#5f7896", "#9fb1c7", "#7f93ad", "#c2cedc", "#46607d"];
   let showMonth = false;
   async function renderDash() {
     if (!main.querySelector(".hero")) main.innerHTML = `<div class="card empty">載入中…</div>`;
-    const d = await api({ view: "dashboard" });
+    const [d, debt] = await Promise.all([api({ view: "dashboard" }), debtApi().catch(() => null)]);
     const today = d.today, [y, m] = d.month.split("-").map(Number);
     const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
     const quad = (t) => (t.urgent && t.important ? 0 : t.important ? 1 : t.urgent ? 2 : 3);
@@ -343,6 +357,21 @@
           <div class="m" style="margin:0 0 12px 64px;font-size:12px">本月 ${cnt} 天</div>`;
       }).join("")}</div>` : ""}` : `<div class="empty">還沒有設定習慣。</div>`}</div>`;
 
+    // 6.5 負債清零進度（sec-debt；只有主人有資料）
+    if (debt?.debts?.length) {
+      const bar = (p, sm) => `<div class="pbar${sm ? " sm" : ""}"><i style="width:${Math.min(100, Math.max(0, p))}%"></i></div>`;
+      html += `<div class="card debt"><h2>負債清零 <span class="count">已還 ${debt.pct}%</span></h2>
+        <div class="row"><div><div style="font-size:30px;font-weight:600">${money(debt.left)}</div><div class="m">還剩　起始 ${money(debt.start)}</div></div>
+        <div style="text-align:right"><div style="font-size:18px;font-weight:600;color:var(--accent)">${money(debt.paid)}</div><div class="m">已還</div></div></div>
+        ${bar(debt.pct)}
+        ${debt.debts.map((x) => {
+          const p = x.start_balance ? Math.round((x.start_balance - x.balance) / x.start_balance * 1000) / 10 : 0;
+          return `<div class="item"><div class="row"><div><div>${x.balance === 0 ? "✓ " : ""}${esc(x.name)} <span class="count">已還 ${p}%</span></div>
+            <div class="m">剩 ${money(x.balance)}${x.due_day ? `・每月 ${x.due_day} 號${x.monthly ? ` 繳 ${money(x.monthly)}` : ""}` : ""}</div></div>
+            <button data-debt="${x.id}">更新</button></div>${bar(p, true)}</div>`;
+        }).join("")}</div>`;
+    }
+
     // 7. 本月花費
     const total = d.expenses.reduce((a, x) => a + Number(x.amount), 0);
     const wk = [0, 0, 0, 0, 0];
@@ -378,6 +407,16 @@
     main.querySelectorAll("[data-h]").forEach((b) => b.onclick = async () => {
       b.disabled = true;
       try { await act({ action: b.dataset.on === "1" ? "habit_uncheck" : "habit_check", habit_id: +b.dataset.h, day: b.dataset.d }); await renderDash(); }
+      catch (e) { alert("沒成功：" + e.message); b.disabled = false; }
+    });
+    main.querySelectorAll("[data-debt]").forEach((b) => b.onclick = async () => {
+      const x = debt.debts.find((y) => y.id === +b.dataset.debt);
+      const v = prompt(`${x.name}\n輸入網銀上的「目前餘額」；或打 -金額 代表這次還了多少（例如 -7000）`, "");
+      if (v == null || !v.trim()) return;
+      const n = Number(v.replace(/[,，\s$元]/g, ""));
+      if (!Number.isFinite(n)) return alert("請輸入數字");
+      b.disabled = true;
+      try { await debtApi(n < 0 ? { id: x.id, paid: -n } : { id: x.id, balance: n }); await renderDash(); }
       catch (e) { alert("沒成功：" + e.message); b.disabled = false; }
     });
     document.getElementById("hmonth")?.addEventListener("click", () => { showMonth = !showMonth; renderDash(); });
