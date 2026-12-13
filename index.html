@@ -137,6 +137,61 @@
   .sheet.top { align-items:flex-start; }
   .sheet.top .card { border-radius:0 0 20px 20px; padding-top:calc(18px + env(safe-area-inset-top)); padding-bottom:18px; }
   body.lock { overflow:hidden; }
+  /* ---- 記帳（2026-12-14） ---- */
+  .seg { display:flex; gap:2px; padding:3px; background:var(--soft); border-radius:12px; overflow-x:auto; scrollbar-width:none; }
+  .seg::-webkit-scrollbar { display:none; }
+  .seg button { flex:none; border:0; background:transparent; padding:6px 12px; border-radius:9px; font-size:13px; color:var(--mute); }
+  .seg button.on { background:var(--card); color:var(--ink); font-weight:600; box-shadow:0 1px 3px rgba(44,54,68,.08); }
+  .acc-big { font-size:36px; font-weight:700; letter-spacing:-.5px; line-height:1.15; margin-top:2px; }
+  .acc-big.neg { color:#c0574f; }
+  .sbar { height:10px; background:var(--soft2); border-radius:6px; overflow:hidden; display:flex; margin:12px 0 2px; }
+  .sbar i { display:block; height:100%; }
+  .trio { display:flex; margin-top:14px; padding-top:12px; border-top:1px solid var(--line); }
+  .trio > div { flex:1; min-width:0; }
+  .trio small { display:block; color:var(--mute); font-size:11.5px; }
+  .trio b { font-size:16px; font-weight:600; }
+  .pays { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+  .pay { background:var(--soft2); border-radius:14px; padding:10px 4px; text-align:center; font-size:12px; color:var(--mute); }
+  .pay b { display:block; color:var(--ink); font-size:14px; font-weight:600; margin-top:3px; }
+  .pay .pi { font-size:18px; display:block; }
+  .pay.card-hot { background:#fbeeec; color:#b45048; }
+  .pay.card-hot b { color:#b45048; }
+  .warnline { margin-top:10px; font-size:13px; color:#b45048; background:#fbeeec; border-radius:12px; padding:8px 12px; }
+  .cat { display:flex; align-items:center; gap:12px; padding:11px 0; border-top:1px solid var(--line); }
+  .card h2 + .cat { border-top:0; padding-top:0; }
+  .cat .ic { flex:none; width:36px; height:36px; border-radius:11px; background:var(--soft2); display:grid; place-items:center; font-size:18px; }
+  .cat .bd { flex:1; min-width:0; }
+  .cat .nm { display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-size:15px; font-weight:500; }
+  .cat .nm span:last-child { white-space:nowrap; }
+  .cat .nm .count { margin-left:2px; }
+  .tag { font-size:10.5px; background:var(--soft); color:var(--mute); border-radius:6px; padding:1px 6px; margin-left:6px; font-weight:500; vertical-align:2px; }
+  .cbar { height:7px; background:var(--soft2); border-radius:5px; overflow:hidden; margin-top:7px; }
+  .cbar i { display:block; height:100%; border-radius:5px; background:#7f9a86; }
+  .cbar i.w { background:#d79a4a; } .cbar i.o { background:#c0574f; }
+  .amt-o { color:#c0574f; } .amt-w { color:#b9772f; } .amt-g { color:#5e8a6a; }
+  .donut { display:flex; align-items:center; gap:18px; }
+  .leg { flex:1; font-size:13px; line-height:2; }
+  .leg i { display:inline-block; width:9px; height:9px; border-radius:3px; margin-right:7px; }
+  .leg b { float:right; font-weight:500; }
+  .tx { display:flex; align-items:center; gap:12px; padding:10px 0; border-top:1px solid var(--line); cursor:pointer; }
+  .card h2 + .tx { border-top:0; padding-top:0; }
+  .tx .ic { flex:none; font-size:18px; width:30px; text-align:center; }
+  .tx .bd { flex:1; min-width:0; }
+  .tx .bd .t { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .tx .a { font-weight:600; white-space:nowrap; }
+  .tx .a.in { color:#5e8a6a; }
+  .ptag { font-size:11px; border-radius:6px; padding:1px 6px; background:var(--soft); color:var(--mute); }
+  .ptag.cc { background:#fbeeec; color:#b45048; }
+  .opt { display:flex; gap:6px; flex-wrap:wrap; margin-top:10px; }
+  .opt button { border:0; background:var(--soft); color:var(--ink); border-radius:12px; padding:9px 12px; font-size:14px; }
+  .opt button.on { background:var(--accent); color:#fff; }
+  .opt.pay4 { display:grid; grid-template-columns:repeat(4,1fr); }
+  .opt.pay4 button { padding:10px 2px; font-size:13px; }
+  .opt.pay4 button span { display:block; font-size:19px; }
+  .sheet .lbl { font-size:12px; color:var(--mute); margin-top:14px; }
+  .amtin { width:100%; border:0; background:var(--soft2); border-radius:12px; padding:12px; font-size:26px; font-weight:600; outline:none; font-family:inherit; }
+  .wide { width:100%; border:0; background:var(--accent); color:#fff; border-radius:14px; padding:14px; font-size:16px; font-weight:600; margin-top:16px; }
+  .danger { width:100%; border:0; background:#fbeeec; color:#b45048; border-radius:14px; padding:12px; font-size:15px; margin-top:8px; }
 </style>
 </head>
 <body>
@@ -146,6 +201,7 @@
     <button data-tab="dash" class="on">總覽</button>
     <button data-tab="todo">待辦</button>
     <button data-tab="cal">月曆</button>
+    <button data-tab="acct" hidden>記帳</button>
     <button data-tab="rec">紀錄</button>
     <button data-tab="search">搜尋</button>
   </nav>
@@ -266,7 +322,7 @@
   let showMonth = false;
   async function renderDash() {
     if (!main.querySelector(".hero")) main.innerHTML = `<div class="card empty">載入中…</div>`;
-    const [d, debt] = await Promise.all([api({ view: "dashboard" }), debtApi().catch(() => null)]);
+    const [d, debt, acc] = await Promise.all([api({ view: "dashboard" }), debtApi().catch(() => null), acctApi().catch(() => null)]);
     const today = d.today, [y, m] = d.month.split("-").map(Number);
     const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
     const quad = (t) => (t.urgent && t.important ? 0 : t.important ? 1 : t.urgent ? 2 : 3);
@@ -372,19 +428,19 @@
         }).join("")}</div>`;
     }
 
-    // 7. 本月花費
-    const total = d.expenses.reduce((a, x) => a + Number(x.amount), 0);
-    const wk = [0, 0, 0, 0, 0];
-    d.expenses.forEach((x) => { wk[Math.min(4, Math.floor((+x.spent_on.slice(8) - 1) / 7))] += Number(x.amount); });
-    const max = Math.max(...wk, 1);
-    const top = [...d.expenses].sort((a, b) => b.amount - a.amount).slice(0, 5);
-    if (owner) html += `<div class="card"><h2>${m} 月花費 <span class="count">${d.expenses.length} 筆</span></h2>
-      <div style="font-size:30px;font-weight:600">${money(total)}</div>
-      ${d.expenses.length ? `<div class="bars">${wk.map((v, i) => `<div class="bar${v === max && v ? " hi" : ""}"><b>${v ? money(v) : ""}</b><i style="height:${Math.round(v / max * 80)}%"></i>第${i + 1}週</div>`).join("")}</div>
-      ${top.map((x) => `<div class="item"><div class="row"><span>${md(x.spent_on)} ${esc(x.merchant ?? "")} <span class="count">${esc(x.source ?? "")}</span></span><b>${money(x.amount)}</b></div></div>`).join("")}`
-      : `<div class="empty">這個月還沒有記到花費。金秘書每晚會從刷卡通知自動記。</div>`}</div>`;
+    // 7. 記帳（2026-12-14）：本月還能花＋看記帳
+    const accTab = document.querySelector('nav [data-tab="acct"]');
+    if (accTab) accTab.hidden = !(owner && acc);
+    if (owner && acc) {
+      const cc = acc.pays?.["信用卡"] || 0;
+      html += `<div class="card" id="accmini" style="cursor:pointer"><div class="row"><h2 style="margin:0">${m} 月記帳</h2><span class="count">看記帳 ›</span></div>
+        <div class="acc-big${acc.left < 0 ? " neg" : ""}" style="font-size:30px">${money(acc.left)}</div>
+        <div class="m">本月還能花・還有 ${acc.days_left} 天，每天約 ${money(acc.per_day)}${cc ? `・💳 信用卡已刷 ${money(cc)}` : ""}</div></div>`;
+    }
 
     main.innerHTML = html;
+    const mini = main.querySelector("#accmini");
+    if (mini) mini.onclick = () => document.querySelector('nav [data-tab="acct"]').click();
     main.querySelectorAll("[data-q]").forEach((el) => el.onclick = () => {
       const [name, i] = Q[+el.dataset.q], xs = open.filter((t) => quad(t) === i).sort(byRank);
       const sh = document.createElement("div"); sh.className = "sheet";
@@ -484,10 +540,146 @@
     input.focus();
   }
 
+
+  // ---- 記帳（2026-12-14）：獨立的 sec-acct 函式，只給主人 ----
+  const PAY = [["現金", "💵"], ["線上支付", "📲"], ["金融卡", "🏧"], ["信用卡", "💳"]];
+  const CAT_COLORS = ["#7f9a86", "#d79a4a", "#8fa5bf", "#d4a5bd", "#b8a27a", "#9aa7b4"];
+  let accMonth = null, accData = null;
+  async function acctApi(body, month) {
+    const u = SEC_CONFIG.apiUrl.replace(/sec-api$/, "sec-acct") + (month ? `?month=${month}` : "");
+    const r = await fetch(u, body
+      ? { method: "POST", headers: { "x-token": token, "content-type": "application/json" }, body: JSON.stringify(body) }
+      : { headers: { "x-token": token } });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || r.status);
+    return j;
+  }
+  const icOf = (name) => (accData?.categories || []).find((c) => c.name === name)?.icon || (name === "獎金" || name === "薪水" ? "💰" : "🧾");
+  function closeSheet(sh) { sh.remove(); document.body.classList.remove("lock"); }
+  function openSheet(html) {
+    const sh = document.createElement("div"); sh.className = "sheet";
+    sh.innerHTML = `<div class="card qsheet">${html}</div>`;
+    document.body.appendChild(sh); document.body.classList.add("lock");
+    sh.onclick = (e) => { if (e.target === sh) closeSheet(sh); };
+    return sh;
+  }
+  function donutSvg(parts) {
+    const tot = parts.reduce((a, p) => a + p.v, 0) || 1;
+    let off = 25;
+    const arcs = parts.map((p) => {
+      const len = p.v / tot * 100, a = `<circle cx="21" cy="21" r="15.9155" fill="none" stroke="${p.c}" stroke-width="6" stroke-dasharray="${len} ${100 - len}" stroke-dashoffset="${off}"/>`;
+      off -= len; return a;
+    }).join("");
+    return `<svg width="112" height="112" viewBox="0 0 42 42" style="flex:none"><circle cx="21" cy="21" r="15.9155" fill="none" stroke="#f2f5f9" stroke-width="6"/>${arcs}
+      <text x="21" y="22.6" text-anchor="middle" font-size="5" font-weight="700" fill="#2c3644">${money(tot === 1 && !parts.length ? 0 : tot)}</text></svg>`;
+  }
+  async function renderAcct() {
+    if (!main.querySelector(".acc-big")) main.innerHTML = `<div class="card empty">載入中…</div>`;
+    const a = accData = await acctApi(null, accMonth);
+    const [y, mo] = a.month.split("-").map(Number);
+    const months = [-3, -2, -1, 0].map((k) => { const d = new Date(Date.UTC(y, mo - 1 + k, 1)); return d.toISOString().slice(0, 7); });
+    const thisMonth = todayStr().slice(0, 7);
+    if (!months.includes(thisMonth) && a.month < thisMonth) months.push(thisMonth);
+    const pctUsed = a.var_budget ? Math.min(100, a.var_spent / a.var_budget * 100) : 0;
+    const cc = a.pays["信用卡"] || 0;
+    let html = `<div class="row" style="margin:2px 0 12px"><div class="seg">${months.map((m) => `<button data-m="${m}" class="${m === a.month ? "on" : ""}">${+m.slice(5)} 月</button>`).join("")}</div></div>`;
+
+    // 1. 本月還能花
+    html += `<div class="card"><div class="row"><h2 style="margin:0">${a.current ? "本月還能花" : `${mo} 月結餘`}</h2>${a.current ? `<span class="count">還有 ${a.days_left} 天</span>` : ""}</div>
+      <div class="acc-big${a.left < 0 ? " neg" : ""}">${money(a.left)}</div>
+      <div class="m">${a.current ? (a.left < 0 ? "已經超過這個月的預算" : `每天約 ${money(a.per_day)}・${a.pace === "fast" ? "比預計快一點" : "照進度"}`) : `可變預算 ${money(a.var_budget)}，花了 ${money(a.var_spent)}`}</div>
+      <div class="sbar">${a.cats.filter((c) => c.spent).map((c, i) => `<i style="width:${a.var_budget ? Math.min(100, c.spent / a.var_budget * 100) : 0}%;background:${CAT_COLORS[i % CAT_COLORS.length]}"></i>`).join("")}</div>
+      <div class="m" style="font-size:12px">已花 ${Math.round(pctUsed)}%・可變預算 ${money(a.var_budget)}</div>
+      <div class="trio"><div><small>收入${a.income_actual ? "（已入帳）" : "（預估）"}</small><b class="amt-g">${money(a.income_actual || a.income_plan)}</b></div>
+        <div><small>本月支出</small><b>${money(a.spent_total)}</b></div><div><small>固定支出</small><b>${money(a.fixed_total)}</b></div></div>
+      ${a.emergency_fund ? `<div class="m" style="margin-top:10px">🛟 急用金 ${money(a.emergency_fund)}</div>` : ""}</div>`;
+
+    // 2. 付款方式
+    html += `<div class="card"><h2>付款方式</h2><div class="pays">${PAY.map(([n, ic]) => `<div class="pay${n === "信用卡" && cc ? " card-hot" : ""}"><span class="pi">${ic}</span>${n}<b>${money(a.pays[n] || 0)}</b></div>`).join("")}</div>
+      ${cc ? `<div class="warnline">💳 信用卡本月刷了 ${money(cc)}，下期帳單要繳。還債期間能用現金就用現金。</div>` : ""}</div>`;
+
+    // 3. 分類預算（可變）＋固定支出
+    html += `<div class="card"><h2>分類預算 <span class="count">點一下改預算</span></h2>${a.cats.filter((c) => c.monthly || c.spent).map((c) => {
+      const r = c.monthly ? c.spent / c.monthly : 0, cls = !c.monthly ? "" : r > 1 ? "o" : r >= .8 ? "w" : "";
+      return `<div class="cat" data-bud="${esc(c.name)}" data-amt="${c.monthly}" style="cursor:pointer"><div class="ic">${c.icon || "🧾"}</div><div class="bd">
+        <div class="nm"><span>${esc(c.name)}</span><span class="${cls ? "amt-" + cls : ""}">${money(c.spent)}${c.monthly ? `<span class="count"> / ${Math.round(c.monthly).toLocaleString("en-US")}</span>` : ""}</span></div>
+        ${c.monthly ? `<div class="cbar"><i class="${cls}" style="width:${Math.min(100, r * 100)}%"></i></div>` : `<div class="m">沒有預算，花了會從「還能花」扣</div>`}</div></div>`;
+    }).join("")}</div>`;
+    html += `<div class="card"><h2>固定支出 <span class="count">${money(a.fixed_total)}</span></h2>${a.fixed.map((f) => `
+      <div class="cat" data-bud="${esc(f.name)}" data-amt="${f.monthly}" style="cursor:pointer"><div class="ic">${f.icon || "📌"}</div><div class="bd">
+        <div class="nm"><span>${esc(f.name)}<span class="tag">${/自動扣/.test(f.due_text || "") ? "自動扣" : "固定"}</span></span><span>${money(f.counted)}</span></div>
+        <div class="m">${f.recorded ? `本月已記 ${money(f.recorded)} ✓` : esc(f.due_text || "每月固定，不用記")}</div></div></div>`).join("")}</div>`;
+
+    // 4. 錢花去哪
+    const parts = a.cats.filter((c) => c.spent > 0).map((c, i) => ({ n: c.name, v: c.spent, c: CAT_COLORS[i % CAT_COLORS.length] }));
+    if (parts.length) html += `<div class="card"><h2>錢花去哪 <span class="count">不含固定</span></h2><div class="donut">${donutSvg(parts)}
+      <div class="leg">${parts.map((p) => `<div><i style="background:${p.c}"></i>${esc(p.n)}<b>${money(p.v)}</b></div>`).join("")}</div></div></div>`;
+
+    // 5. 每月比較
+    const mx = Math.max(...a.months.map((x) => x.spent), 1), prev = a.months[a.months.length - 2]?.spent || 0, diff = a.var_spent - prev;
+    html += `<div class="card"><div class="row"><h2 style="margin:0">每月比較</h2>${prev ? `<span class="count">比上月${diff <= 0 ? "少" : "多"} <b class="${diff <= 0 ? "amt-g" : "amt-o"}">${money(Math.abs(diff))}</b></span>` : ""}</div>
+      <div class="bars">${a.months.map((x, i) => `<div class="bar${i === a.months.length - 1 ? " hi" : ""}"><b>${x.spent ? money(x.spent) : ""}</b><i style="height:${Math.round(x.spent / mx * 80)}%"></i>${+x.month.slice(5)} 月</div>`).join("")}</div></div>`;
+
+    // 6. 明細
+    html += `<div class="card"><h2>明細 <span class="count">${a.recent.length} 筆・點一下可改</span></h2>${a.recent.length ? a.recent.map((t) => `
+      <div class="tx" data-tx="${t.id}"><div class="ic">${icOf(t.category)}</div><div class="bd"><div class="t">${esc(t.merchant || t.category || "")}</div>
+        <div class="m">${md(t.spent_on)}・${esc(t.category || "")}${t.kind === "expense" ? ` <span class="ptag${t.pay_method === "信用卡" ? " cc" : ""}">${esc(t.pay_method || "現金")}</span>` : ""}</div></div>
+        <div class="a${t.kind === "income" ? " in" : ""}">${t.kind === "income" ? "+" : "−"}${money(t.amount)}</div></div>`).join("") : `<div class="empty">這個月還沒有記帳。在 LINE 打「午餐 120」或按右下角＋。</div>`}</div>`;
+    main.innerHTML = html;
+
+    main.querySelectorAll("[data-m]").forEach((b) => b.onclick = () => { accMonth = b.dataset.m; go(renderAcct); });
+    main.querySelectorAll("[data-bud]").forEach((el) => el.onclick = async () => {
+      const v = prompt(`${el.dataset.bud} 每月預算改成多少？`, el.dataset.amt);
+      if (v === null) return;
+      try { await acctApi({ op: "budget", name: el.dataset.bud, monthly: Number(v.replace(/[,$\s]/g, "")) }); go(renderAcct); } catch (e) { alert("沒成功：" + e.message); }
+    });
+    main.querySelectorAll("[data-tx]").forEach((el) => el.onclick = () => {
+      const t = a.recent.find((x) => x.id === +el.dataset.tx); if (!t) return;
+      const cats = a.categories || [];
+      const sh = openSheet(`<h2>${esc(t.merchant || "")} <span class="count">${md(t.spent_on)}・${t.kind === "income" ? "+" : "−"}${money(t.amount)}</span></h2>
+        ${t.kind === "expense" ? `<div class="lbl">付款方式</div><div class="opt pay4">${PAY.map(([n, ic]) => `<button data-p="${n}" class="${(t.pay_method || "現金") === n ? "on" : ""}"><span>${ic}</span>${n}</button>`).join("")}</div>
+        <div class="lbl">分類</div><div class="opt">${cats.map((c) => `<button data-c="${esc(c.name)}" class="${t.category === c.name ? "on" : ""}">${c.icon || ""} ${esc(c.name)}</button>`).join("")}</div>` : ""}
+        <button class="danger" id="txdel">刪除這筆</button>`);
+      const run = async (body) => { try { await acctApi(body); closeSheet(sh); go(renderAcct); } catch (e) { alert("沒成功：" + e.message); } };
+      sh.querySelectorAll("[data-p]").forEach((b) => b.onclick = () => run({ op: "pay", id: t.id, pay: b.dataset.p }));
+      sh.querySelectorAll("[data-c]").forEach((b) => b.onclick = () => run({ op: "cat", id: t.id, category: b.dataset.c }));
+      sh.querySelector("#txdel").onclick = () => { if (confirm("刪除這筆？")) run({ op: "del", id: t.id }); };
+    });
+  }
+  function addTxSheet() {
+    const st = { kind: "expense", pay: "現金", cat: "" };
+    const cats = [...(accData?.categories || [])].sort((x, y) => (x.fixed ? 1 : 0) - (y.fixed ? 1 : 0));
+    const sh = openSheet(`<div class="row"><h2 style="margin:0">記一筆</h2><div class="seg"><button data-k="expense" class="on">支出</button><button data-k="income">收入</button></div></div>
+      <div class="lbl">金額</div><input class="amtin" id="xa" inputmode="numeric" placeholder="0">
+      <div class="lbl">項目</div><div class="addrow" style="margin-top:6px"><input id="xi" placeholder="例如 午餐、全聯、計程車" enterkeyhint="done"></div>
+      <div id="xexp"><div class="lbl">付款方式</div><div class="opt pay4">${PAY.map(([n, ic]) => `<button data-p="${n}" class="${n === "現金" ? "on" : ""}"><span>${ic}</span>${n}</button>`).join("")}</div>
+      <div class="lbl">分類 <span class="count">不選會自動分</span></div><div class="opt">${cats.map((c) => `<button data-c="${esc(c.name)}">${c.icon || ""} ${esc(c.name)}</button>`).join("")}</div></div>
+      <div class="lbl">日期</div><div class="pills" style="margin-top:6px"><input type="date" id="xd" value="${todayStr()}"></div>
+      <button class="wide" id="xok">記下來</button>`);
+    const amt = sh.querySelector("#xa"); amt.focus();
+    sh.querySelectorAll("[data-k]").forEach((b) => b.onclick = () => {
+      st.kind = b.dataset.k; sh.querySelectorAll("[data-k]").forEach((x) => x.classList.toggle("on", x === b));
+      sh.querySelector("#xexp").style.display = st.kind === "income" ? "none" : "";
+      sh.querySelector("#xi").placeholder = st.kind === "income" ? "例如 薪水、獎金" : "例如 午餐、全聯、計程車";
+    });
+    sh.querySelectorAll("[data-p]").forEach((b) => b.onclick = () => { st.pay = b.dataset.p; sh.querySelectorAll("[data-p]").forEach((x) => x.classList.toggle("on", x === b)); });
+    sh.querySelectorAll("[data-c]").forEach((b) => b.onclick = () => { st.cat = st.cat === b.dataset.c ? "" : b.dataset.c; sh.querySelectorAll("[data-c]").forEach((x) => x.classList.toggle("on", x.dataset.c === st.cat)); });
+    const ok = sh.querySelector("#xok");
+    ok.onclick = async () => {
+      const amount = Number(amt.value.replace(/[,$\s]/g, ""));
+      if (!(amount > 0)) return amt.focus();
+      ok.disabled = true;
+      try {
+        await acctApi({ op: "add", amount, item: sh.querySelector("#xi").value.trim(), kind: st.kind, pay: st.pay, category: st.cat || undefined, date: sh.querySelector("#xd").value });
+        closeSheet(sh); accMonth = null; go(renderAcct);
+      } catch (e) { alert("沒成功：" + e.message); ok.disabled = false; }
+    };
+  }
+
   async function go(fn) {
     try { await fn(); } catch (e) { main.innerHTML = `<div class="card err">讀取失敗：${esc(e.message)}<br>請從 LINE 秘書的「開啟網站」重新打開。</div>`; }
   }
-  const tabs = { dash: renderDash, todo: renderTodo, cal: renderCal, rec: renderRec, search: renderSearch };
+  const tabs = { dash: renderDash, todo: renderTodo, acct: renderAcct, cal: renderCal, rec: renderRec, search: renderSearch };
   document.querySelectorAll("nav button").forEach((b) => b.onclick = () => {
     document.querySelectorAll("nav button").forEach((x) => x.classList.toggle("on", x === b));
     go(tabs[b.dataset.tab]);
@@ -496,6 +688,7 @@
   const fab = document.createElement("button");
   fab.className = "fab"; fab.textContent = "+"; fab.setAttribute("aria-label", "新增待辦");
   fab.onclick = () => {
+    if (document.querySelector("nav button.on")?.dataset.tab === "acct") return addTxSheet();
     const f = { important: false, urgent: false, focus: false };
     const sh = document.createElement("div"); sh.className = "sheet top";
     sh.innerHTML = `<div class="card"><h2>新增待辦</h2>
