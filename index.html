@@ -367,7 +367,7 @@
         ${debt.debts.map((x) => {
           const p = x.start_balance ? Math.round((x.start_balance - x.balance) / x.start_balance * 1000) / 10 : 0;
           return `<div class="item"><div class="row"><div><div>${x.balance === 0 ? "✓ " : ""}${esc(x.name)} <span class="count">已還 ${p}%</span></div>
-            <div class="m">剩 ${money(x.balance)}${x.due_day ? `・每月 ${x.due_day} 號${x.monthly ? ` 繳 ${money(x.monthly)}` : ""}` : ""}</div></div>
+            <div class="m">剩 ${money(x.balance)}${x.due_day || x.last_workday ? `・每月 ${x.last_workday ? "發薪日" : x.due_day + " 號"}${x.monthly ? ` 繳 ${money(Math.min(x.monthly, x.balance))}` : ""}` : ""}</div></div>
             <button data-debt="${x.id}">更新</button></div>${bar(p, true)}</div>`;
         }).join("")}</div>`;
     }
