@@ -183,6 +183,13 @@
   .tx .a.in { color:#5e8a6a; }
   .ptag { font-size:11px; border-radius:6px; padding:1px 6px; background:var(--soft); color:var(--mute); }
   .ptag.cc { background:#fbeeec; color:#b45048; }
+  .ptag { white-space:nowrap; }
+  .ptag.pd { background:#fdf3e2; color:#a8742a; }
+  .okb { flex:none; border:0; background:var(--accent); color:#fff; border-radius:12px; width:44px; height:38px; font-size:17px; }
+  .acct { cursor:pointer; align-items:flex-start; }
+  .acct .m { margin-top:2px; }
+  .acct .ok { color:#5e8a6a; } .acct .bad { color:#b45048; font-weight:600; }
+  .numin { width:100%; border:0; background:var(--soft2); border-radius:12px; padding:12px; font-size:17px; margin-top:6px; }
   .opt { display:flex; gap:6px; flex-wrap:wrap; margin-top:10px; }
   .opt button { border:0; background:var(--soft); color:var(--ink); border-radius:12px; padding:9px 12px; font-size:14px; }
   .opt button.on { background:var(--accent); color:#fff; }
@@ -436,7 +443,16 @@
       const cc = acc.pays?.["信用卡"] || 0;
       html += `<div class="card" id="accmini" style="cursor:pointer"><div class="row"><h2 style="margin:0">${m} 月記帳</h2><span class="count">看記帳 ›</span></div>
         <div class="acc-big${acc.left < 0 ? " neg" : ""}" style="font-size:30px">${money(acc.left)}</div>
-        <div class="m">本月還能花・還有 ${acc.days_left} 天，每天約 ${money(acc.per_day)}${cc ? `・💳 信用卡已刷 ${money(cc)}` : ""}</div></div>`;
+        <div class="m">本月還能花・還有 ${acc.days_left} 天，每天約 ${money(acc.per_day)}${cc ? `・💳 信用卡已刷 ${money(cc)}` : ""}</div>
+        ${acc.pending?.length ? `<div class="warnline" style="background:#fdf3e2;color:#a8742a">有 ${acc.pending.length} 筆自動進來的帳待確認</div>` : ""}
+        ${(acc.accounts || []).map((x) => {
+          if (x.kind === "bank" && x.upcoming?.length) {
+            const when = x.upcoming.map((u) => md(u.date)).join("、");
+            return `<div class="m" style="margin-top:8px">🏦 ${esc(x.name)}${x.now == null ? `還沒填餘額・${when} 要扣 ${money(x.upcoming_total)}` : ` ${money(x.now)}・${when} 要扣 ${money(x.upcoming_total)}：${x.after >= 0 ? `<b style="color:#5e8a6a">夠 ✓</b>` : `<b style="color:#b45048">還差 ${money(-x.after)}</b>`}`}</div>`;
+          }
+          if (x.kind === "card" && x.last?.due) return `<div class="m" style="margin-top:4px">💳 ${esc(x.name)} ${md(x.last.due)} 前繳${x.last.days === 0 ? "（今天）" : `（還有 ${x.last.days} 天）`}</div>`;
+          return "";
+        }).join("")}</div>`;
     }
 
     main.innerHTML = html;
@@ -595,6 +611,44 @@
         <div><small>本月支出</small><b>${money(a.spent_total)}</b></div><div><small>固定支出</small><b>${money(a.fixed_total)}</b></div></div>
       ${a.emergency_fund ? `<div class="m" style="margin-top:10px">🛟 急用金 ${money(a.emergency_fund)}</div>` : ""}</div>`;
 
+    // 1.5 待確認：自動進來的帳（刷卡通知信），一鍵確認或點進去改
+    const pend = a.pending || [];
+    if (pend.length) html += `<div class="card"><div class="row" style="margin-bottom:10px"><h2 style="margin:0">待確認 <span class="count">${pend.length} 筆・自動進來的</span></h2>${pend.length > 1 ? `<button id="pall">全部確認</button>` : ""}</div>${pend.map((t) => `
+      <div class="tx" data-pd="${t.id}"><div class="ic">${icOf(t.category)}</div><div class="bd"><div class="t">${esc(t.merchant || t.category || "")}</div>
+        <div class="m">${md(t.spent_on)}${t.spent_time ? " " + t.spent_time.slice(0, 5) : ""}・${esc(t.category || "")} <span class="ptag${t.pay_method === "信用卡" ? " cc" : ""}">${esc(t.pay_method || "")}</span></div>
+        ${t.dup ? `<div class="m" style="color:#a8742a">可能和「${esc(t.dup.merchant || "")}」（${esc(t.dup.pay_method || "")}）是同一筆</div>` : ""}</div>
+        <div class="a">${t.amount < 0 ? "+" : "−"}${money(Math.abs(t.amount))}</div><button class="okb" data-ok="${t.id}" aria-label="確認">✓</button></div>`).join("")}
+      <div class="m" style="margin-top:10px;font-size:12px">金額已經算進「還能花」。按 ✓ 表示看過了；點那一筆可以改分類或刪掉。</div></div>`;
+
+    // 1.6 帳戶：活存、現金、信用卡（照結帳日）、信貸
+    const accts = a.accounts || [];
+    const upLine = (us) => us.map((u) => `${md(u.date)} ${esc(u.name)} ${money(u.amount)}`).join("・");
+    if (accts.length) html += `<div class="card"><h2>帳戶 <span class="count">點一下更新</span></h2>${accts.map((x) => {
+      let right = "", lines = [];
+      if (x.kind === "bank" || x.kind === "cash") {
+        right = x.now == null ? `<span class="count">填餘額 ›</span>` : money(x.now);
+        if (x.now != null) lines.push(`${md(tp(x.balance_at).date)} 填的是 ${money(x.balance)}${x.now !== x.balance ? "，之後記的帳已加減" : ""}`);
+        if (x.upcoming?.length) {
+          lines.push(`要扣：${upLine(x.upcoming)}`);
+          lines.push(x.now == null ? "填了餘額就知道夠不夠扣" : x.after >= 0 ? `<span class="ok">夠扣 ✓ 扣完剩 ${money(x.after)}</span>` : `<span class="bad">不夠扣，還差 ${money(-x.after)}</span>`);
+        }
+      } else if (x.kind === "card") {
+        if (x.cycle) {
+          right = money(x.cycle.spent);
+          lines.push(`本期已刷（${md(x.cycle.from)}–${md(x.cycle.to)}）${x.next_due ? `，${md(x.next_due)} 要繳` : ""}`);
+          if (x.last.due) lines.push(`上期刷了 ${money(x.last.spent)}，<b>${md(x.last.due)} 前繳${x.last.days === 0 ? "（今天）" : `（還有 ${x.last.days} 天）`}</b>`);
+        } else { right = `<span class="count">設定結帳日 ›</span>`; lines.push("填了結帳日，就照帳單週期算本期已刷、哪天要繳"); }
+        if (x.owed != null) lines.push(`目前欠款 ${money(x.owed)}${x.credit_limit != null ? `・還能刷 ${money(x.avail)}` : ""}`);
+      } else {
+        right = money(x.owed);
+        lines.push(`剩餘本金・每月 ${money(x.monthly)}`);
+        if (x.upcoming?.length) lines.push(`下次：${upLine(x.upcoming)}`);
+      }
+      return `<div class="cat acct" data-ac="${x.id}"><div class="ic">${{ bank: "🏦", cash: "💵", card: "💳", loan: "📉" }[x.kind]}</div><div class="bd">
+        <div class="nm"><span>${esc(x.name)}${x.card_last4 ? `<span class="tag">末四碼 ${esc(x.card_last4)}</span>` : ""}</span><span>${right}</span></div>
+        ${lines.map((l) => `<div class="m">${l}</div>`).join("")}</div></div>`;
+    }).join("")}</div>`;
+
     // 2. 付款方式
     html += `<div class="card"><h2>付款方式</h2><div class="pays">${PAY.map(([n, ic]) => `<div class="pay${n === "信用卡" && cc ? " card-hot" : ""}"><span class="pi">${ic}</span>${n}<b>${money(a.pays[n] || 0)}</b></div>`).join("")}</div>
       ${cc ? `<div class="warnline">💳 信用卡本月刷了 ${money(cc)}，下期帳單要繳。還債期間能用現金就用現金。</div>` : ""}</div>`;
@@ -624,8 +678,8 @@
     // 6. 明細
     html += `<div class="card"><h2>明細 <span class="count">${a.recent.length} 筆・點一下可改</span></h2>${a.recent.length ? a.recent.map((t) => `
       <div class="tx" data-tx="${t.id}"><div class="ic">${icOf(t.category)}</div><div class="bd"><div class="t">${esc(t.merchant || t.category || "")}</div>
-        <div class="m">${md(t.spent_on)}・${esc(t.category || "")}${t.kind === "expense" ? ` <span class="ptag${t.pay_method === "信用卡" ? " cc" : ""}">${esc(t.pay_method || "現金")}</span>` : ""}</div></div>
-        <div class="a${t.kind === "income" ? " in" : ""}">${t.kind === "income" ? "+" : "−"}${money(t.amount)}</div></div>`).join("") : `<div class="empty">這個月還沒有記帳。在 LINE 打「午餐 120」或按右下角＋。</div>`}</div>`;
+        <div class="m">${md(t.spent_on)}・${esc(t.category || "")}${t.kind === "expense" ? ` <span class="ptag${t.pay_method === "信用卡" ? " cc" : ""}">${esc(t.pay_method || "現金")}</span>` : ""}${t.status === "pending" ? ` <span class="ptag pd">待確認</span>` : ""}</div></div>
+        <div class="a${t.kind === "income" ? " in" : ""}">${t.kind === "income" || t.amount < 0 ? "+" : "−"}${money(Math.abs(t.amount))}</div></div>`).join("") : `<div class="empty">這個月還沒有記帳。在 LINE 打「午餐 120」或按右下角＋。</div>`}</div>`;
     main.innerHTML = html;
 
     main.querySelectorAll("[data-m]").forEach((b) => b.onclick = () => { accMonth = b.dataset.m; go(renderAcct); });
@@ -634,17 +688,50 @@
       if (v === null) return;
       try { await acctApi({ op: "budget", name: el.dataset.bud, monthly: Number(v.replace(/[,$\s]/g, "")) }); go(renderAcct); } catch (e) { alert("沒成功：" + e.message); }
     });
-    main.querySelectorAll("[data-tx]").forEach((el) => el.onclick = () => {
-      const t = a.recent.find((x) => x.id === +el.dataset.tx); if (!t) return;
-      const cats = a.categories || [];
-      const sh = openSheet(`<h2>${esc(t.merchant || "")} <span class="count">${md(t.spent_on)}・${t.kind === "income" ? "+" : "−"}${money(t.amount)}</span></h2>
+    const txSheet = (t) => {
+      const cats = a.categories || [], pd = t.status === "pending";
+      const sh = openSheet(`<h2>${esc(t.merchant || "")} <span class="count">${md(t.spent_on)}・${t.kind === "income" || t.amount < 0 ? "+" : "−"}${money(Math.abs(t.amount))}</span></h2>
+        ${t.dup ? `<div class="warnline">可能和你記的「${esc(t.dup.merchant || "")}」（${esc(t.dup.pay_method || "")}）是同一筆。是的話刪掉這筆。</div>` : ""}
         ${t.kind === "expense" ? `<div class="lbl">付款方式</div><div class="opt pay4">${PAY.map(([n, ic]) => `<button data-p="${n}" class="${(t.pay_method || "現金") === n ? "on" : ""}"><span>${ic}</span>${n}</button>`).join("")}</div>
-        <div class="lbl">分類</div><div class="opt">${cats.map((c) => `<button data-c="${esc(c.name)}" class="${t.category === c.name ? "on" : ""}">${c.icon || ""} ${esc(c.name)}</button>`).join("")}</div>` : ""}
-        <button class="danger" id="txdel">刪除這筆</button>`);
+        <div class="lbl">分類${pd ? ` <span class="count">選了就確認</span>` : ""}</div><div class="opt">${cats.map((c) => `<button data-c="${esc(c.name)}" class="${t.category === c.name ? "on" : ""}">${c.icon || ""} ${esc(c.name)}</button>`).join("")}</div>` : ""}
+        ${pd ? `<button class="wide" id="txok">確認這筆</button>` : ""}
+        <button class="danger" id="txdel">${pd ? "刪除（重複或不是我的）" : "刪除這筆"}</button>`);
       const run = async (body) => { try { await acctApi(body); closeSheet(sh); go(renderAcct); } catch (e) { alert("沒成功：" + e.message); } };
       sh.querySelectorAll("[data-p]").forEach((b) => b.onclick = () => run({ op: "pay", id: t.id, pay: b.dataset.p }));
-      sh.querySelectorAll("[data-c]").forEach((b) => b.onclick = () => run({ op: "cat", id: t.id, category: b.dataset.c }));
+      sh.querySelectorAll("[data-c]").forEach((b) => b.onclick = () => run(pd ? { op: "confirm", id: t.id, category: b.dataset.c } : { op: "cat", id: t.id, category: b.dataset.c }));
+      if (pd) sh.querySelector("#txok").onclick = () => run({ op: "confirm", id: t.id });
       sh.querySelector("#txdel").onclick = () => { if (confirm("刪除這筆？")) run({ op: "del", id: t.id }); };
+    };
+    main.querySelectorAll("[data-tx]").forEach((el) => el.onclick = () => {
+      const t = a.recent.find((x) => x.id === +el.dataset.tx);
+      if (t) txSheet(pend.find((x) => x.id === t.id) || t);
+    });
+    main.querySelectorAll("[data-pd]").forEach((el) => el.onclick = () => { const t = pend.find((x) => x.id === +el.dataset.pd); if (t) txSheet(t); });
+    const quick = async (b, body) => { b.disabled = true; try { await acctApi(body); go(renderAcct); } catch (e) { alert("沒成功：" + e.message); b.disabled = false; } };
+    main.querySelectorAll("[data-ok]").forEach((b) => b.onclick = (e) => { e.stopPropagation(); quick(b, { op: "confirm", id: +b.dataset.ok }); });
+    const pall = main.querySelector("#pall");
+    if (pall) pall.onclick = () => { if (confirm(`${pend.length} 筆都確認？`)) quick(pall, { op: "confirm", all: true }); };
+    main.querySelectorAll("[data-ac]").forEach((el) => el.onclick = () => {
+      const x = accts.find((y) => y.id === +el.dataset.ac); if (!x) return;
+      if (x.kind === "loan") return alert("信貸餘額請到「總覽」的負債清零卡按「更新」。");
+      const num = (id) => sh.querySelector(id).value.replace(/[,，\s$元號]/g, "");
+      const sh = openSheet(x.kind === "card"
+        ? `<h2>${esc(x.name)}</h2><div class="lbl">結帳日（每月幾號，帳單上有寫）</div><input class="numin" id="asd" inputmode="numeric" placeholder="例如 20" value="${x.statement_day ?? ""}">
+           <div class="lbl">繳款截止日（每月幾號）</div><input class="numin" id="add" inputmode="numeric" placeholder="例如 10" value="${x.due_day ?? ""}">
+           <div class="lbl">卡號末四碼（刷卡通知用它認卡）</div><input class="numin" id="al4" inputmode="numeric" maxlength="4" value="${esc(x.card_last4 ?? "")}">
+           <button class="wide" id="aok">存起來</button>`
+        : `<h2>${esc(x.name)}</h2><div class="lbl">現在${x.kind === "bank" ? "網銀上的餘額" : "手上的現金"}</div><input class="amtin" id="abal" inputmode="numeric" placeholder="0" value="${x.now ?? ""}">
+           <div class="m" style="margin-top:8px;font-size:12px">填一次就好。之後${x.kind === "bank" ? "用金融卡付的、記的收入" : "用現金付的"}會自動加減；固定支出和轉帳不會，覺得不準就再填一次。</div>
+           <button class="wide" id="aok">存起來</button>`);
+      sh.querySelector("input").focus();
+      const ok = sh.querySelector("#aok");
+      ok.onclick = async () => {
+        const body = x.kind === "card" ? { op: "acct", id: x.id, statement_day: num("#asd") || null, due_day: num("#add") || null, card_last4: num("#al4") || null }
+          : { op: "acct", id: x.id, balance: num("#abal") };
+        if (x.kind !== "card" && (body.balance === "" || !Number.isFinite(Number(body.balance)))) return sh.querySelector("#abal").focus();
+        ok.disabled = true;
+        try { await acctApi(body); closeSheet(sh); go(renderAcct); } catch (e) { alert("沒成功：" + e.message); ok.disabled = false; }
+      };
     });
   }
   function addTxSheet() {
