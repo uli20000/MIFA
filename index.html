@@ -783,7 +783,57 @@
     const txall = main.querySelector("#txall"); if (txall) txall.onclick = () => { showAllTx = true; go(renderAcct); };
 
     main.querySelectorAll("[data-m]").forEach((b) => b.onclick = () => { accMonth = b.dataset.m; go(renderAcct); });
-    main.querySelectorAll("[data-grp]").forEach((b) => b.onclick = () => { const k = main.querySelector(`[data-kids="${b.dataset.grp}"]`); if (k) k.hidden = !k.hidden; });
+    // 帳戶紀錄（2026-12-15）：點卡片先看這個帳戶的進出，再決定要不要更新餘額
+    // 資料沒有帳戶欄位，用付款方式和備註對：現金→現金、富邦卡→信用卡、中信活存→金融卡＋收入、備註寫到帳戶名的→那個帳戶
+    const nameHit = (t, n) => (t.note || "").includes(n) || (t.merchant || "").includes(n);
+    const txOf = (x) => a.recent.filter((t) => {
+      if (nameHit(t, x.name)) return true;
+      if (x.kind === "cash") return t.kind === "expense" && (t.pay_method || "現金") === "現金" && !/從 .* 轉出/.test(t.note || "");
+      if (x.kind === "card") return t.pay_method === "信用卡";
+      if (x.kind === "bank" && x.auto_track) return (t.kind === "expense" && t.pay_method === "金融卡") || t.kind === "income";
+      return false;
+    });
+    const sign = (t) => (t.kind === "income" || t.amount < 0 ? 1 : -1) * Math.abs(t.amount);
+    const histHtml = (xs, start) => {
+      // 有自動加減的帳戶，從現在的餘額往回推每筆之後剩多少（只推到上次填餘額之後的）
+      let run = start;
+      return xs.length ? xs.map((t) => {
+        const after = run;
+        if (run != null) run -= sign(t);
+        return `<div class="tx" data-tx="${t.id}"><div class="ic">${icOf(t.category)}</div><div class="bd"><div class="t">${esc(t.merchant || t.category || "")}</div>
+          <div class="m">${md(t.spent_on)}・${esc(t.category || "")}${after != null ? `・餘 ${money(after)}` : ""}</div></div>
+          <div class="a${sign(t) > 0 ? " in" : ""}">${sign(t) > 0 ? "+" : "−"}${money(Math.abs(t.amount))}</div></div>`;
+      }).join("") : `<div class="empty">${+a.month.slice(5)} 月沒有對得到這個帳戶的紀錄。</div>`;
+    };
+    const openHist = (title, sub, xs, start, extra, onEdit) => {
+      const sh = openSheet(`<div class="row" style="margin-bottom:6px"><h2 style="margin:0">${esc(title)} <span class="count">${+a.month.slice(5)} 月・${xs.length} 筆</span></h2>${onEdit ? `<button id="hedit">更新</button>` : ""}</div>
+        <div class="m" style="margin-bottom:10px">${sub}</div>${extra || ""}${histHtml(xs, start)}`);
+      if (onEdit) sh.querySelector("#hedit").onclick = () => { closeSheet(sh); onEdit(); };
+      sh.querySelectorAll("[data-tx]").forEach((el) => el.onclick = () => { const t = a.recent.find((y) => y.id === +el.dataset.tx); if (t) { closeSheet(sh); txSheet(pend.find((y) => y.id === t.id) || t); } });
+      return sh;
+    };
+    const histSub = (x) => {
+      if (x.kind === "card") return x.cycle ? `本期已刷 ${money(x.cycle.spent)}${x.next_due ? `・${md(x.next_due)} 繳` : ""}` : "按「更新」設定結帳日";
+      if (x.kind === "loan") return `每月自動扣 ${money(x.monthly)}`;
+      if (x.now == null) return "還沒填餘額，按「更新」填一次";
+      return `現在 ${money(x.now)}・${md(tp(x.balance_at).date)} ${x.auto_track ? "填的" : "更新"} ${money(x.balance)}${x.auto_track ? "，之後記的帳自動加減" : "，不跟記帳連動"}`;
+    };
+    const showHist = (x) => {
+      const xs = txOf(x);
+      const since = x.balance_at ? tp(x.balance_at).date : null;
+      const start = x.auto_track && x.now != null && a.current && xs.every((t) => !since || t.spent_on >= since) ? x.now : null;
+      const extra = x.kind === "loan" && x.upcoming?.length ? `<div class="m" style="margin-bottom:8px">下次：${x.upcoming.map((u) => `${md(u.date)} ${money(u.amount)}`).join("・")}</div>`
+        : x.kind === "stock" ? (x.holdings || []).map((h) => `<div class="cat"><div class="ic">📈</div><div class="bd"><div class="nm"><span>${esc(h.name || h.symbol)}</span><span>${h.value != null ? money(h.value) : ""}</span></div><div class="m">${h.shares.toLocaleString("en-US")} 股${h.price ? ` × ${h.price}` : ""}</div></div></div>`).join("") : "";
+      if (x.kind === "stock") { const sh = openHist(x.name, histSub(x), [], null, extra, () => editAcct(x)); sh.querySelector(".empty")?.remove(); return; }
+      openHist(x.name, histSub(x), xs, start, extra, x.kind === "loan" ? null : () => editAcct(x));
+    };
+    main.querySelectorAll("[data-grp]").forEach((b) => b.onclick = () => {
+      const kids = accts.filter((y) => grp(y) === b.dataset.grp);
+      const xs = a.recent.filter((t) => kids.some((k) => nameHit(t, k.name)));
+      const sh = openHist(b.dataset.grp, `${kids.length} 個戶頭・點戶頭可以更新餘額`, xs, null,
+        `<div style="margin-bottom:10px">${kids.map((k) => `<div class="cat" data-kid="${k.id}" style="cursor:pointer"><div class="ic">🏦</div><div class="bd"><div class="nm"><span>${esc(k.name.replace(/^LINE\s*Bank\s*/i, ""))}</span><span>${k.now == null ? "填餘額 ›" : money(k.now)}</span></div></div></div>`).join("")}</div>`);
+      sh.querySelectorAll("[data-kid]").forEach((el) => el.onclick = () => { closeSheet(sh); showHist(accts.find((y) => y.id === +el.dataset.kid)); });
+    });
     main.querySelectorAll("[data-bud]").forEach((el) => el.onclick = async () => {
       const v = prompt(`${el.dataset.bud} 每月預算改成多少？`, el.dataset.amt);
       if (v === null) return;
@@ -856,7 +906,9 @@
       };
     });
     main.querySelectorAll("[data-ac]").forEach((el) => el.onclick = () => {
-      const x = accts.find((y) => y.id === +el.dataset.ac); if (!x) return;
+      const x = accts.find((y) => y.id === +el.dataset.ac); if (x) showHist(x);
+    });
+    function editAcct(x) {
       if (x.kind === "loan") return alert("信貸餘額請在下面「負債清零」按「更新」。");
       if (x.kind === "stock") {
         const hs = x.holdings || [];
@@ -888,7 +940,7 @@
         ok.disabled = true;
         try { await acctApi(body); closeSheet(sh); go(renderAcct); } catch (e) { alert("沒成功：" + e.message); ok.disabled = false; }
       };
-    });
+    }
   }
   function addTxSheet() {
     const st = { kind: "expense", pay: "現金", cat: "" };
