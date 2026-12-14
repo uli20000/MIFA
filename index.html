@@ -6,15 +6,19 @@
 <meta name="robots" content="noindex">
 <title>我的秘書</title>
 <style>
-  :root { --bg:#f4f6f9; --card:#fff; --ink:#2c3644; --mute:#8b95a5; --line:#eceff4; --accent:#5f7896; --soft:#e8edf4; --soft2:#f2f5f9; --today:#e8edf4; }
+  :root { --bg:#f7f8f5; --card:#fff; --ink:#27312b; --mute:#8a978e; --line:#e8ece7; --accent:#6f9479; --soft:#e6ede7; --soft2:#f1f4f0; --today:#e6ede7; --red:#b45a4c; }
   * { box-sizing:border-box; }
   html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
   body { margin:0; font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif; background:var(--bg); color:var(--ink); -webkit-font-smoothing:antialiased; }
-  header { position:sticky; top:0; background:rgba(244,246,249,.92); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); z-index:2; padding-bottom:10px; }
-  h1 { font-size:20px; font-weight:700; letter-spacing:.5px; margin:0; padding:18px 20px 10px; }
-  nav { display:flex; gap:2px; margin:0 16px; padding:4px; background:var(--soft); border-radius:14px; }
-  nav button { flex:1; border:0; background:transparent; padding:8px 0; border-radius:10px; font-size:14px; color:var(--mute); }
-  nav button.on { background:var(--card); color:var(--ink); font-weight:600; box-shadow:0 1px 3px rgba(44,54,68,.08); }
+  header { max-width:720px; margin:0 auto; padding:calc(22px + env(safe-area-inset-top)) 20px 6px; display:flex; align-items:flex-end; justify-content:space-between; gap:12px; }
+  header .sub { color:var(--mute); font-size:14px; min-height:18px; }
+  h1 { font-size:30px; font-weight:700; letter-spacing:.3px; margin:2px 0 0; line-height:1.2; }
+  #srch { flex:none; border:0; background:var(--soft); color:var(--ink); width:40px; height:40px; border-radius:50%; padding:0; display:grid; place-items:center; }
+  #srch.on { background:var(--accent); color:#fff; }
+  nav { position:fixed; left:0; right:0; bottom:0; z-index:3; display:flex; justify-content:space-around; background:rgba(255,255,255,.94); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border-top:1px solid var(--line); padding:8px 0 calc(8px + env(safe-area-inset-bottom)); }
+  nav button { flex:1; max-width:120px; border:0; background:transparent; padding:2px 0; font-size:11px; color:#9aa59d; }
+  nav button i { display:block; height:26px; }
+  nav button.on { color:var(--accent); font-weight:600; }
   main { max-width:720px; margin:0 auto; padding:6px 16px 24px; }
   .card { background:var(--card); border-radius:20px; padding:18px; margin-bottom:12px; }
   .row { display:flex; align-items:center; justify-content:space-between; gap:8px; }
@@ -28,7 +32,7 @@
   .cal .n { font-weight:600; }
   .dots { display:flex; flex-wrap:wrap; gap:2px; margin-top:3px; }
   .dot { width:6px; height:6px; border-radius:50%; background:var(--accent); }
-  .dot.todo { background:#b3c1d3; }
+  .dot.dt { background:#c9b48f; }
   .cal .d.sel .dot { background:#fff; }
   h2 { font-size:13px; font-weight:600; color:var(--mute); letter-spacing:.5px; margin:0 0 12px; }
   .item { padding:12px 0; border-top:1px solid var(--line); }
@@ -200,20 +204,45 @@
   .amtin { width:100%; border:0; background:var(--soft2); border-radius:12px; padding:12px; font-size:26px; font-weight:600; outline:none; font-family:inherit; }
   .wide { width:100%; border:0; background:var(--accent); color:#fff; border-radius:14px; padding:14px; font-size:16px; font-weight:600; margin-top:16px; }
   .danger { width:100%; border:0; background:#fbeeec; color:#b45048; border-radius:14px; padding:12px; font-size:15px; margin-top:8px; }
+  /* ---- 今天（2026-12-15 鼠尾草綠改版） ---- */
+  .tday section { padding:6px 4px 10px; }
+  .tday h3 { font-size:13px; color:var(--mute); font-weight:600; margin:10px 0 4px; display:flex; justify-content:space-between; }
+  .tday h3 span { font-weight:400; }
+  .alert { background:#f6e6e1; color:var(--red); border-radius:16px; padding:12px 16px; font-size:14px; margin:4px 0 6px; cursor:pointer; }
+  .alert b { font-size:15px; display:block; } .alert div { margin-top:3px; }
+  .it { display:flex; align-items:center; gap:14px; padding:12px 0; border-bottom:1px solid var(--line); }
+  .it .bd { flex:1; min-width:0; } .it .t { font-size:17px; font-weight:500; }
+  .it .no { color:var(--mute); font-size:12px; font-weight:400; }
+  .it .late { display:block; color:var(--red); font-size:12px; margin-top:1px; }
+  .it.done .t { text-decoration:line-through; color:var(--mute); }
+  .ck { flex:none; width:26px; height:26px; border-radius:50%; border:2px solid #9bb3a2; background:#fff; padding:0; }
+  .ck.on { background:var(--accent); border-color:var(--accent); box-shadow:inset 0 0 0 4px #fff; }
+  .nx { display:flex; gap:12px; padding:11px 0; border-bottom:1px solid var(--line); font-size:15px; cursor:default; }
+  .nx span { flex:none; width:40px; color:var(--accent); font-weight:600; font-size:13px; padding-top:1px; }
+  .nx em { font-style:normal; color:var(--mute); font-size:12px; }
+  .tiles { display:flex; gap:10px; margin:14px 0 10px; }
+  .tile { flex:1; min-width:0; background:var(--card); border-radius:18px; padding:14px; cursor:pointer; }
+  .tile small { color:var(--mute); font-size:12px; } .tile b { display:block; font-size:21px; margin-top:3px; font-weight:600; }
+  .tile b.neg { color:var(--red); }
+  .habits { display:flex; align-items:center; justify-content:space-between; gap:8px; background:var(--card); border-radius:18px; padding:10px 14px; }
+  .habits > span { color:var(--mute); font-size:13px; } .habits > div { display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
+  .hp { border:0; background:var(--soft); color:var(--ink); border-radius:12px; padding:7px 12px; font-size:14px; }
+  .hp.on { background:var(--accent); color:#fff; }
+  main { padding-bottom:150px !important; }
+  .fab { bottom:calc(84px + env(safe-area-inset-bottom)) !important; }
 </style>
 </head>
 <body>
 <header>
-  <h1>我的秘書</h1>
-  <nav>
-    <button data-tab="dash" class="on">總覽</button>
-    <button data-tab="todo">待辦</button>
-    <button data-tab="cal">月曆</button>
-    <button data-tab="acct" hidden>記帳</button>
-    <button data-tab="rec">紀錄</button>
-    <button data-tab="search">搜尋</button>
-  </nav>
+  <div><div class="sub" id="hsub"></div><h1 id="htitle">今天</h1></div>
+  <button id="srch" aria-label="搜尋"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
 </header>
+<nav>
+  <button data-tab="dash" class="on"><i><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></i>今天</button>
+  <button data-tab="todo"><i><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="m8 12 3 3 5-6"/></svg></i>待辦</button>
+  <button data-tab="cal"><i><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="4"/><path d="M8 2v4M16 2v4M3 10h18"/></svg></i>行事曆</button>
+  <button data-tab="acct" hidden><i><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5"/><path d="M17 14h.01"/></svg></i>錢</button>
+</nav>
 <main id="main"></main>
 <script src="config.js"></script>
 <script>
@@ -225,6 +254,7 @@
   // 同一個分頁改開別人的連結（#t= 換了）時重新載入，不會還顯示上一位的資料
   addEventListener("hashchange", () => { if (new URLSearchParams(location.hash.slice(1)).get("t")) location.reload(); });
   const main = document.getElementById("main");
+  const setHead = (t, sub = "") => { document.getElementById("htitle").textContent = t; document.getElementById("hsub").textContent = sub; };
   const W = ["日","一","二","三","四","五","六"];
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
   // 台北時間（UTC+8）
@@ -268,7 +298,9 @@
   let openOrig = new Set();
   async function renderTodo() {
     if (!main.querySelector(".todo")) main.innerHTML = `<div class="card empty">載入中…</div>`;
+    const my = goId;
     const d = await api({ view: "todos" });
+    if (my !== goId) return;
     const today = d.today, week = addDays(today, 6);
     const fw = Object.fromEntries(d.forwards.map((f) => [f.id, f]));
     const g = { today: [], week: [], waiting: [], later: [] };
@@ -296,12 +328,32 @@
         ${f && openOrig.has(t.id) ? `<div class="orig">${esc(f.text)}</div>` : ""}</div></div>`;
     };
     const sec = (title, items, empty) => `<div class="card"><h2>${title} <span class="count">${items.length}</span></h2>${items.length ? items.map(row).join("") : `<div class="empty">${empty}</div>`}</div>`;
+    const quad = (t) => (t.urgent && t.important ? 0 : t.important ? 1 : t.urgent ? 2 : 3);
+    const qopen = d.open.filter((t) => !t.waiting_on);
+    const Q = [["重要又緊急", 0], ["重要不緊急", 1], ["緊急不重要", 2], ["其他", 3]];
     main.innerHTML =
+      `<div class="card"><h2>四象限 <span class="count">${qopen.length}・點格子看全部</span></h2><div class="quad">${Q.map(([name, i]) => {
+        const xs = qopen.filter((t) => quad(t) === i);
+        return `<div class="q q${i}" data-q="${i}"><h3>${name}<b>${xs.length}</b></h3>${xs.slice(0, 3).map((t) => `<div>#${t.no ?? t.id} ${esc(t.title)}</div>`).join("")}${xs.length > 3 ? `<div class="m">還有 ${xs.length - 3} 件</div>` : ""}</div>`;
+      }).join("")}</div></div>` +
       sec("📌 今天", g.today, "今天沒有到期的待辦。") +
       sec("📆 本週", g.week, "這 7 天沒有到期的待辦。") +
       sec("⏳ 等待中", g.waiting, "沒有在等別人的事。") +
       (g.later.length ? sec("🗂 之後／沒期限", g.later, "") : "") +
-      (d.done.length ? sec("✅ 今天完成", d.done, "") : "");
+      (d.done.length ? sec("✅ 今天完成", d.done, "") : "") +
+      `<button class="more" id="recl">看過去紀錄 ›</button>`;
+    document.getElementById("recl").onclick = () => { setHead("紀錄", "最近 60 天"); scrollTo(0, 0); go(renderRec); };
+    main.querySelectorAll("[data-q]").forEach((el) => el.onclick = () => {
+      const [name, i] = Q[+el.dataset.q], xs = qopen.filter((t) => quad(t) === i).sort(byRank);
+      const sh = openSheet(`<h2>${name} <span class="count">${xs.length}</span></h2>${xs.length ? xs.map((t) => `
+        <div class="todo"><button class="chk" data-id="${t.id}"></button><div class="body"><div class="t">${esc(t.title)} <span class="count">#${t.no ?? t.id}</span></div>
+        ${t.due_date ? `<div class="m">${t.due_date < today ? `<span class="err">已過期 ${md(t.due_date)}</span>` : `期限 ${md(t.due_date)}（${wdOf(t.due_date)}）`}</div>` : ""}</div></div>`).join("") : `<div class="empty">沒有待辦。</div>`}`);
+      sh.querySelectorAll(".chk").forEach((b) => b.onclick = async () => {
+        b.disabled = true;
+        try { await act({ action: "done", id: +b.dataset.id }); b.classList.add("on"); b.textContent = "✓"; b.closest(".todo").classList.add("done"); renderTodo(); }
+        catch (e) { alert("沒成功：" + e.message); b.disabled = false; }
+      });
+    });
     main.querySelectorAll("[data-act]").forEach((b) => b.onclick = async () => {
       b.disabled = true;
       try {
@@ -325,155 +377,78 @@
     if (!r.ok) throw new Error(j.error || r.status);
     return j;
   }
-  const money = (n) => "$" + Math.round(n).toLocaleString("en-US");
+  const money = (n) => (n < 0 ? "−$" : "$") + Math.round(Math.abs(n)).toLocaleString("en-US");
   const HCOLORS = ["#5f7896", "#9fb1c7", "#7f93ad", "#c2cedc", "#46607d"];
   let showMonth = false;
   async function renderDash() {
-    if (!main.querySelector(".hero")) main.innerHTML = `<div class="card empty">載入中…</div>`;
+    if (!main.querySelector(".tday")) main.innerHTML = `<div class="card empty">載入中…</div>`;
+    const my = goId;
     const [d, debt, acc] = await Promise.all([api({ view: "dashboard" }), debtApi().catch(() => null), acctApi().catch(() => null)]);
-    const today = d.today, [y, m] = d.month.split("-").map(Number);
-    const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
-    const quad = (t) => (t.urgent && t.important ? 0 : t.important ? 1 : t.urgent ? 2 : 3);
+    if (my !== goId) return;
+    const today = d.today;
     const open = d.open.filter((t) => !t.waiting_on), waiting = d.open.filter((t) => t.waiting_on);
-    const focus = [...d.open, ...d.done_today].filter((t) => t.focus_date === today);
-    const diff = d.done_week - d.done_last_week;
-    // 主人（美花）才有晚上 23:00 提問、習慣、記帳；朋友試用版沒有習慣也沒有花費，就不顯示這兩張卡和 23:00 的說明
     const owner = d.owner ?? (d.habits.length > 0 || d.expenses.length > 0);
-
-    // 1. 標頭：今天還有幾件＋進度環＋提醒標籤
-    const ago = (iso) => Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 86400e3));
-    const overdue = open.filter((t) => t.due_date && t.due_date < today).sort((a, b) => a.due_date.localeCompare(b.due_date));
-    const fDone = focus.filter((t) => t.done_at).length, fLeft = focus.length - fDone;
-    const evToday = d.events.filter((e) => tp(e.starts_at).date === today).length;
-    const chase = waiting.filter((t) => ago(t.created_at) >= 3).length;
-    const pct = focus.length ? Math.round(fDone / focus.length * 100) : 0;
-    const daysLate = (ds) => Math.round((Date.parse(today) - Date.parse(ds)) / 86400e3);
-    let html = `<div class="card hero"><div class="row"><div><div class="m">${md(today)}（${wdOf(today)}）</div>
-      <div class="big">${!focus.length ? "還沒選 3 件事" : fLeft ? `今天還有 ${fLeft} 件` : "今天都完成了"}</div></div>
-      <div class="ring" style="--p:${pct}%"><i>${fDone}/${focus.length || 3}</i></div></div>
-      <div class="chips">${overdue.length ? `<a class="chip r" href="#overdue">過期 ${overdue.length}</a>` : ""}${evToday ? `<span class="chip">行程 ${evToday}</span>` : ""}${chase ? `<a class="chip" href="#waiting">該追 ${chase}</a>` : ""}
-      <span class="chip">本週完成 ${d.done_week}${diff > 0 ? ` ▲${diff}` : diff < 0 ? ` ▼${-diff}` : ""}</span></div></div>`;
-
-    // 1b. 已過期
-    if (overdue.length) html += `<div class="card" id="overdue"><h2>已過期 <span class="count">${overdue.length}</span></h2>${overdue.map((t) => `
-      <div class="todo od"><button class="chk" data-act="done" data-id="${t.id}"></button>
-      <div class="body"><div class="t">${esc(t.title)} <span class="count">#${t.no ?? t.id}</span></div><div class="m"><b>過期 ${daysLate(t.due_date)} 天</b> ・ ${md(t.due_date)}</div></div></div>`).join("")}</div>`;
-
-    // 2. 今天 3 件事（可打勾）
-    html += `<div class="card"><h2>今天 3 件事</h2>${focus.length ? focus.map((t) => `
-      <div class="todo${t.done_at ? " done" : ""}"><button class="chk${t.done_at ? " on" : ""}" data-act="${t.done_at ? "undone" : "done"}" data-id="${t.id}">${t.done_at ? "✓" : ""}</button>
-      <div class="body"><div class="t">${esc(t.title)} <span class="count">#${t.no ?? t.id}</span></div></div></div>`).join("")
-      : `<div class="empty">${owner ? "還沒選。晚上 23:00 金秘書會問妳，回「明天 3 7 9」就好。" : "還沒選。在 LINE 打「今天 1 2 3」（填待辦編號）選今天要做的 3 件，或按右下角＋新增時點「今天 3 件事」。"}</div>`}</div>`;
-
-    // 3. 四象限
-    const Q = [["重要又緊急", 0], ["重要不緊急", 1], ["緊急不重要", 2], ["其他", 3]];
-    html += `<div class="card"><h2>待辦四象限 <span class="count">${open.length}</span></h2><div class="quad">${Q.map(([name, i]) => {
-      const xs = open.filter((t) => quad(t) === i);
-      return `<div class="q q${i}" data-q="${i}"><h3>${name}<b>${xs.length}</b></h3>${xs.slice(0, 3).map((t) => `<div>#${t.no ?? t.id} ${esc(t.title)}</div>`).join("")}${xs.length > 3 ? `<div class="m">還有 ${xs.length - 3} 件</div>` : ""}</div>`;
-    }).join("")}</div></div>`;
-
-    // 4. 等別人回報
-    html += `<div class="card" id="waiting"><h2>等別人回報 <span class="count">${waiting.length}</span></h2>${waiting.length ? waiting.map((t) => {
-      const n = ago(t.created_at);
-      return `<div class="item"><div class="t">${esc(t.title)}</div><div class="m">等 ${esc(t.waiting_on)} ・ ${n ? `交辦 ${n} 天` : "今天交辦"}${n >= 3 ? ` ・ <span style="color:var(--accent);font-weight:600">該追了</span>` : ""}</div></div>`;
-    }).join("") : `<div class="empty">沒有在等別人的事。</div>`}</div>`;
-
-    // 5. 這 7 天（直式，只列有事的天）
-    const week = [...Array(7)].map((_, i) => addDays(today, i));
-    const tl = week.map((ds) => {
-      const evs = d.events.filter((e) => tp(e.starts_at).date === ds).sort((a, b) => (b.all_day - a.all_day) || a.starts_at.localeCompare(b.starts_at));
-      const dues = ds === today ? [] : open.filter((t) => t.due_date === ds);
-      if (!evs.length && !dues.length) return "";
-      return `<div class="tl${ds === today ? " now" : ""}"><div class="dd"><b>${+ds.slice(8)}</b><small>${ds === today ? "今天" : "週" + wdOf(ds)}</small></div><div class="evs">
-        ${evs.map((e) => `<div class="ev"><span>${e.all_day ? "整天" : tp(e.starts_at).hm}</span>${esc(e.title)}${e.location ? ` <em>${esc(e.location)}</em>` : ""}</div>`).join("")}
-        ${dues.map((t) => `<div class="ev"><span>期限</span>${esc(t.title)}</div>`).join("")}</div></div>`;
-    }).join("");
-    html += `<div class="card"><h2>這 7 天</h2>${tl || `<div class="empty">這 7 天沒有行程。</div>`}</div>`;
-
-    // 6. 習慣：今天一鍵打卡＋最近 7 天（整月收起）
-    const has = new Set(d.checks.map((c) => `${c.habit_id}|${c.day}`));
-    const dayStr = (i) => `${d.month}-${String(i).padStart(2, "0")}`;
-    const streak = (hid) => { let n = 0, ds = today; if (!has.has(`${hid}|${ds}`)) ds = addDays(ds, -1); while (has.has(`${hid}|${ds}`)) { n++; ds = addDays(ds, -1); } return n; };
-    const last7 = [...Array(7)].map((_, i) => addDays(today, i - 6));
-    if (owner) html += `<div class="card"><h2>今天的習慣</h2>
-      ${d.habits.length ? `<div class="hbs">${d.habits.map((h) => {
-        const on = has.has(`${h.id}|${today}`);
-        return `<button class="hb${on ? " on" : ""}" data-h="${h.id}" data-d="${today}" data-on="${on ? 1 : 0}"><span class="he">${esc(h.emoji ?? "")}</span>${esc(h.name)}${on ? " ✓" : ""}<small>連續 ${streak(h.id)} 天</small></button>`;
-      }).join("")}</div>
-      <div class="wk"><span></span>${last7.map((ds) => `<span>${ds === today ? "今" : wdOf(ds)}</span>`).join("")}
-      ${d.habits.map((h) => `<div class="wl">${esc(h.emoji || h.name.slice(0, 1))}</div>${last7.map((ds) => {
-        const inMonth = ds.startsWith(d.month), on = has.has(`${h.id}|${ds}`);
-        return `<button class="c${on ? " on" : ""}${ds === today ? " td" : ""}" ${inMonth ? `data-h="${h.id}" data-d="${ds}" data-on="${on ? 1 : 0}"` : "disabled"}></button>`;
-      }).join("")}`).join("")}</div>
-      <button class="more" id="hmonth">${showMonth ? "收起整月" : "看整月 ›"}</button>
-      ${showMonth ? `<div class="gantt">
-      <div class="ghead">${[...Array(days)].map((_, i) => `<span>${i + 1}</span>`).join("")}</div>
-      ${d.habits.map((h, k) => {
-        const color = HCOLORS[k % HCOLORS.length];
-        const cnt = d.checks.filter((c) => c.habit_id === h.id).length;
-        const cells = [...Array(days)].map((_, i) => {
-          const ds = dayStr(i + 1), on = has.has(`${h.id}|${ds}`);
-          const l = on && has.has(`${h.id}|${dayStr(i + 2)}`) && i + 1 < days, r = on && i > 0 && has.has(`${h.id}|${dayStr(i)}`);
-          const fut = ds > today;
-          return `<button class="gcell${on ? " on" : ""}${l ? " l" : ""}${r ? " r" : ""}${ds === today ? " today" : ""}${fut ? " future" : ""}" ${fut ? "disabled" : `data-h="${h.id}" data-d="${ds}" data-on="${on ? 1 : 0}"`} style="--hc:${color}"></button>`;
-        }).join("");
-        return `<div class="grow"><div class="glabel">${esc(h.emoji ?? "")}${esc(h.name)}</div>${cells}</div>
-          <div class="m" style="margin:0 0 12px 64px;font-size:12px">本月 ${cnt} 天</div>`;
-      }).join("")}</div>` : ""}` : `<div class="empty">還沒有設定習慣。</div>`}</div>`;
-
-    // 6.5 負債清零進度（sec-debt；只有主人有資料）
-    if (debt?.debts?.length) {
-      const bar = (p, sm) => `<div class="pbar${sm ? " sm" : ""}"><i style="width:${Math.min(100, Math.max(0, p))}%"></i></div>`;
-      html += `<div class="card debt"><h2>負債清零 <span class="count">已還 ${debt.pct}%</span></h2>
-        <div class="row"><div><div style="font-size:30px;font-weight:600">${money(debt.left)}</div><div class="m">還剩　起始 ${money(debt.start)}</div></div>
-        <div style="text-align:right"><div style="font-size:18px;font-weight:600;color:var(--accent)">${money(debt.paid)}</div><div class="m">已還</div></div></div>
-        ${bar(debt.pct)}
-        ${debt.debts.map((x) => {
-          const p = x.start_balance ? Math.round((x.start_balance - x.balance) / x.start_balance * 1000) / 10 : 0;
-          return `<div class="item"><div class="row"><div><div>${x.balance === 0 ? "✓ " : ""}${esc(x.name)} <span class="count">已還 ${p}%</span></div>
-            <div class="m">剩 ${money(x.balance)}${x.due_day || x.last_workday ? `・每月 ${x.last_workday ? "發薪日" : x.due_day + " 號"}${x.monthly ? ` 繳 ${money(Math.min(x.monthly, x.balance))}` : ""}` : ""}</div>${x.credit_limit ? `<div class="m">💳 額度 ${money(x.credit_limit)}・還能刷 ${money(Math.max(0, x.credit_limit - x.balance))}</div>` : ""}</div>
-            <button data-debt="${x.id}">更新</button></div>${bar(p, true)}</div>`;
-        }).join("")}</div>`;
-    }
-
-    // 7. 記帳（2026-12-14）：本月還能花＋看記帳
     const accTab = document.querySelector('nav [data-tab="acct"]');
     if (accTab) accTab.hidden = !(owner && acc);
+    const daysLate = (ds) => Math.round((Date.parse(today) - Date.parse(ds)) / 86400e3);
+    const ago = (iso) => Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 86400e3));
+    // 今天 3 件：有選就用選的；沒選（23:00 沒回）就先幫她挑最重要的 3 件
+    let focus = [...d.open, ...d.done_today].filter((t) => t.focus_date === today);
+    const auto = !focus.length;
+    if (auto) focus = [...open].sort(byRank).slice(0, 3);
+    const left = focus.filter((t) => !t.done_at).length;
+    setHead(!focus.length ? "今天沒有待辦" : left ? `今天還有 ${left} 件` : "今天都完成了 🎉", `${md(today)} 星期${wdOf(today)}`);
+    const late = (t) => t.due_date && t.due_date < today ? `<small class="late">過期 ${daysLate(t.due_date)} 天</small>` : "";
+    const row = (t) => `<div class="it${t.done_at ? " done" : ""}"><button class="ck${t.done_at ? " on" : ""}" data-act="${t.done_at ? "undone" : "done"}" data-id="${t.id}" aria-label="完成"></button><div class="bd"><div class="t">${esc(t.title)} <span class="no">#${t.no ?? t.id}</span></div>${late(t)}</div></div>`;
+    let html = `<div class="tday">`;
+
+    // 1. 錢的警示（只給主人）
     if (owner && acc) {
-      const cc = acc.pays?.["信用卡"] || 0;
-      html += `<div class="card" id="accmini" style="cursor:pointer"><div class="row"><h2 style="margin:0">${m} 月記帳</h2><span class="count">看記帳 ›</span></div>
-        <div class="acc-big${acc.left < 0 ? " neg" : ""}" style="font-size:30px">${money(acc.left)}</div>
-        <div class="m">本月還能花・還有 ${acc.days_left} 天，每天約 ${money(acc.per_day)}${cc ? `・💳 信用卡已刷 ${money(cc)}` : ""}</div>
-        ${acc.pending?.length ? `<div class="warnline" style="background:#fdf3e2;color:#a8742a">有 ${acc.pending.length} 筆自動進來的帳待確認</div>` : ""}
-        ${(acc.accounts || []).map((x) => {
-          if (x.kind === "bank" && x.upcoming?.length) {
-            const when = x.upcoming.map((u) => md(u.date)).join("、");
-            return `<div class="m" style="margin-top:8px">🏦 ${esc(x.name)}${x.now == null ? `還沒填餘額・${when} 要扣 ${money(x.upcoming_total)}` : ` ${money(x.now)}・${when} 要扣 ${money(x.upcoming_total)}：${x.after >= 0 ? `<b style="color:#5e8a6a">夠 ✓</b>` : `<b style="color:#b45048">還差 ${money(-x.after)}</b>`}`}</div>`;
-          }
-          if (x.kind === "card" && x.last?.due) return `<div class="m" style="margin-top:4px">💳 ${esc(x.name)} ${md(x.last.due)} 前繳${x.last.days === 0 ? "（今天）" : `（還有 ${x.last.days} 天）`}</div>`;
-          return "";
-        }).join("")}</div>`;
+      const warns = [];
+      (acc.accounts || []).forEach((x) => {
+        if (x.kind === "bank" && x.upcoming?.length && x.now != null && x.after < 0)
+          warns.push(`${md(x.upcoming[0].date)} ${esc(x.name)}要扣 ${money(x.upcoming_total)}，還差 ${money(-x.after)}`);
+      });
+      if (acc.current && acc.left < 0) warns.push(`本月已超支 ${money(-acc.left)}`);
+      if (warns.length) html += `<div class="alert" data-go="acct"><b>⚠️ ${warns[0]}</b>${warns.slice(1).map((w) => `<div>${w}</div>`).join("")}</div>`;
     }
 
-    main.innerHTML = html;
-    const mini = main.querySelector("#accmini");
-    if (mini) mini.onclick = () => document.querySelector('nav [data-tab="acct"]').click();
-    main.querySelectorAll("[data-q]").forEach((el) => el.onclick = () => {
-      const [name, i] = Q[+el.dataset.q], xs = open.filter((t) => quad(t) === i).sort(byRank);
-      const sh = document.createElement("div"); sh.className = "sheet";
-      sh.innerHTML = `<div class="card qsheet"><h2>${name} <span class="count">${xs.length}</span></h2>${xs.length ? xs.map((t) => `
-        <div class="todo"><button class="chk" data-id="${t.id}"></button><div class="body"><div class="t">${esc(t.title)} <span class="count">#${t.no ?? t.id}</span></div>
-        ${t.due_date ? `<div class="m">${t.due_date < today ? `<span class="err">已過期 ${md(t.due_date)}</span>` : `期限 ${md(t.due_date)}（${wdOf(t.due_date)}）`}</div>` : ""}</div></div>`).join("") : `<div class="empty">沒有待辦。</div>`}</div>`;
-      document.body.appendChild(sh); document.body.classList.add("lock");
-      sh.onclick = (e) => { if (e.target === sh) (sh.remove(), document.body.classList.remove("lock")); };
-      sh.querySelectorAll(".chk").forEach((b) => b.onclick = async () => {
-        b.disabled = true;
-        try { await act({ action: "done", id: +b.dataset.id }); b.classList.add("on"); b.textContent = "✓"; b.closest(".todo").classList.add("done"); renderDash(); }
-        catch (e) { alert("沒成功：" + e.message); b.disabled = false; }
-      });
+    // 2. 今天
+    html += `<section><h3>今天${auto && focus.length ? `<span>金秘書先幫妳挑好</span>` : ""}</h3>${focus.length ? focus.map(row).join("") : `<div class="empty">沒有待辦，好好休息。</div>`}</section>`;
+    const rest = open.filter((t) => t.due_date && t.due_date < today && !focus.some((f) => f.id === t.id)).sort((a, b) => a.due_date.localeCompare(b.due_date));
+    if (rest.length) html += `<section><h3>也過期了<span>${rest.length} 件</span></h3>${rest.map(row).join("")}</section>`;
+
+    // 3. 接下來（7 天內的行程和期限）
+    const week = [...Array(7)].map((_, i) => addDays(today, i));
+    const nx = [];
+    week.forEach((ds) => {
+      const dl = ds === today ? "今天" : ds === addDays(today, 1) ? "明天" : "週" + wdOf(ds);
+      d.events.filter((e) => tp(e.starts_at).date === ds).sort((a, b) => (b.all_day - a.all_day) || a.starts_at.localeCompare(b.starts_at))
+        .forEach((e) => { if (ds === today && !e.all_day && e.ends_at && new Date(e.ends_at) < new Date()) return; nx.push(`<div class="nx"><span>${dl}</span><div>${e.all_day ? "" : tp(e.starts_at).hm + "　"}${esc(e.title)}${e.location ? ` <em>${esc(e.location)}</em>` : ""}</div></div>`); });
+      if (ds > today) open.filter((t) => t.due_date === ds).forEach((t) => nx.push(`<div class="nx"><span>${dl}</span><div>${esc(t.title)} <em>期限</em></div></div>`));
     });
+    const chase = waiting.filter((t) => ago(t.created_at) >= 3);
+    if (chase.length) nx.push(`<div class="nx" data-go="todo"><span>該追</span><div>${chase.map((t) => esc(t.title)).join("、")} <em>等 ${chase.length} 件 ›</em></div></div>`);
+    html += `<section><h3>接下來</h3>${nx.join("") || `<div class="empty">這 7 天沒有行程。</div>`}</section>`;
+
+    // 4. 錢（兩格，點了到「錢」分頁）
+    if (owner && (acc || debt?.debts?.length)) {
+      html += `<div class="tiles">${acc ? `<div class="tile" data-go="acct"><small>${acc.current ? "本月" : "這個月"}</small><b class="${acc.left < 0 ? "neg" : ""}">${acc.left < 0 ? `超支 ${money(-acc.left)}` : `還能花 ${money(acc.left)}`}</b></div>` : ""}
+        ${debt?.debts?.length ? `<div class="tile" data-go="acct"><small>負債還剩・已還 ${debt.pct}%</small><b>${money(debt.left)}</b></div>` : ""}</div>`;
+    }
+
+    // 5. 習慣（一行打卡）
+    const has = new Set(d.checks.map((c) => `${c.habit_id}|${c.day}`));
+    if (owner && d.habits.length) html += `<div class="habits"><span>今天習慣</span><div>${d.habits.map((h) => {
+      const on = has.has(`${h.id}|${today}`);
+      return `<button class="hp${on ? " on" : ""}" data-h="${h.id}" data-d="${today}" data-on="${on ? 1 : 0}">${esc(h.emoji ?? "")} ${esc(h.name)}${on ? " ✓" : ""}</button>`;
+    }).join("")}</div></div>`;
+    html += `</div>`;
+
+    main.innerHTML = html;
+    main.querySelectorAll("[data-go]").forEach((el) => el.onclick = () => document.querySelector(`nav [data-tab="${el.dataset.go}"]`).click());
     main.querySelectorAll("[data-act]").forEach((b) => b.onclick = async () => {
-      b.disabled = true;
+      b.disabled = true; b.classList.toggle("on");
       try { await act({ action: b.dataset.act, id: +b.dataset.id }); await renderDash(); }
       catch (e) { alert("沒成功：" + e.message); b.disabled = false; }
     });
@@ -482,6 +457,28 @@
       try { await act({ action: b.dataset.on === "1" ? "habit_uncheck" : "habit_check", habit_id: +b.dataset.h, day: b.dataset.d }); await renderDash(); }
       catch (e) { alert("沒成功：" + e.message); b.disabled = false; }
     });
+  }
+
+  // 負債清零卡（2026-12-15 搬到「錢」分頁；還清的收成一行）
+  let showPaid = false;
+  function debtCard(debt) {
+    if (!debt?.debts?.length) return "";
+    const bar = (p, sm) => `<div class="pbar${sm ? " sm" : ""}"><i style="width:${Math.min(100, Math.max(0, p))}%"></i></div>`;
+    const live = debt.debts.filter((x) => x.balance > 0), paid = debt.debts.filter((x) => x.balance <= 0);
+    const one = (x) => {
+      const p = x.start_balance ? Math.round((x.start_balance - x.balance) / x.start_balance * 1000) / 10 : 0;
+      return `<div class="item"><div class="row"><div><div>${x.balance <= 0 ? "✓ " : ""}${esc(x.name)} <span class="count">已還 ${p}%</span></div>
+        <div class="m">剩 ${money(x.balance)}${x.due_day || x.last_workday ? `・${x.last_workday ? "發薪日" : x.due_day + " 號"}${x.monthly ? `繳 ${money(Math.min(x.monthly, x.balance))}` : ""}` : ""}</div>${x.credit_limit ? `<div class="m">💳 額度 ${money(x.credit_limit)}・還能刷 ${money(Math.max(0, x.credit_limit - x.balance))}</div>` : ""}</div>
+        <button data-debt="${x.id}">更新</button></div>${bar(p, true)}</div>`;
+    };
+    return `<div class="card debt"><h2>負債清零 <span class="count">已還 ${debt.pct}%</span></h2>
+      <div class="row"><div><div style="font-size:30px;font-weight:600">${money(debt.left)}</div><div class="m">還剩　起始 ${money(debt.start)}</div></div>
+      <div style="text-align:right"><div style="font-size:18px;font-weight:600;color:var(--accent)">${money(debt.paid)}</div><div class="m">已還</div></div></div>
+      ${bar(debt.pct)}${live.map(one).join("")}
+      ${paid.length ? `<button class="more" id="dpaid">${showPaid ? "收起已還清" : `✓ 已還清 ${paid.length} 筆 ›`}</button>${showPaid ? paid.map(one).join("") : ""}` : ""}</div>`;
+  }
+  function bindDebt(debt, rerender) {
+    document.getElementById("dpaid")?.addEventListener("click", () => { showPaid = !showPaid; rerender(); });
     main.querySelectorAll("[data-debt]").forEach((b) => b.onclick = async () => {
       const x = debt.debts.find((y) => y.id === +b.dataset.debt);
       const v = prompt(`${x.name}\n輸入網銀上的「目前餘額」；或打 -金額 代表這次還了多少（例如 -7000）`, "");
@@ -489,18 +486,18 @@
       const n = Number(v.replace(/[,，\s$元]/g, ""));
       if (!Number.isFinite(n)) return alert("請輸入數字");
       b.disabled = true;
-      try { await debtApi(n < 0 ? { id: x.id, paid: -n } : { id: x.id, balance: n }); await renderDash(); }
+      try { await debtApi(n < 0 ? { id: x.id, paid: -n } : { id: x.id, balance: n }); await rerender(); }
       catch (e) { alert("沒成功：" + e.message); b.disabled = false; }
     });
-    document.getElementById("hmonth")?.addEventListener("click", () => { showMonth = !showMonth; renderDash(); });
-    const g = main.querySelector(".gantt"); if (g) g.scrollLeft = Math.max(0, (+today.slice(8) - 9) * 23);
   }
 
   // ---- 月曆 ----
   let month = todayStr().slice(0,7), sel = todayStr();
   async function renderCal() {
     main.innerHTML = `<div class="card empty">載入中…</div>`;
+    const my = goId;
     const data = await api({ view: "month", month });
+    if (my !== goId) return;
     const [y, m] = month.split("-").map(Number);
     const first = new Date(Date.UTC(y, m-1, 1)).getUTCDay();
     const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
@@ -511,7 +508,7 @@
     for (let i = 0; i < first; i++) cells += `<div class="d out"></div>`;
     for (let d = 1; d <= days; d++) {
       const ds = `${month}-${String(d).padStart(2,"0")}`, b = byDay[ds];
-      const dots = b ? b.e.map(() => `<span class="dot"></span>`).join("") + b.t.map(() => `<span class="dot todo"></span>`).join("") : "";
+      const dots = b ? b.e.map(() => `<span class="dot"></span>`).join("") + b.t.map(() => `<span class="dot dt"></span>`).join("") : "";
       cells += `<div class="d${ds === todayStr() ? " today" : ""}${ds === sel ? " sel" : ""}" data-d="${ds}"><div class="n">${d}</div><div class="dots">${dots}</div></div>`;
     }
     const b = byDay[sel] ?? { e:[], t:[] };
@@ -530,7 +527,9 @@
   // ---- 紀錄 ----
   async function renderRec() {
     main.innerHTML = `<div class="card empty">載入中…</div>`;
+    const my = goId;
     const d = await api({ view: "records" });
+    if (my !== goId) return;
     main.innerHTML =
       list(`未完成待辦（${d.open.length}）`, d.open, tdHtml, "目前沒有待辦。") +
       list("最近完成", d.done, tdHtml, "最近 60 天沒有完成紀錄。") +
@@ -594,7 +593,9 @@
   }
   async function renderAcct() {
     if (!main.querySelector(".acc-big")) main.innerHTML = `<div class="card empty">載入中…</div>`;
-    const a = accData = await acctApi(null, accMonth);
+    const my = goId;
+    const [a, debt] = await Promise.all([acctApi(null, accMonth), debtApi().catch(() => null)]); accData = a;
+    if (my !== goId) return;
     const [y, mo] = a.month.split("-").map(Number);
     const months = [-3, -2, -1, 0].map((k) => { const d = new Date(Date.UTC(y, mo - 1 + k, 1)); return d.toISOString().slice(0, 7); });
     const thisMonth = todayStr().slice(0, 7);
@@ -611,6 +612,9 @@
       <div class="m" style="font-size:12px">已花 ${Math.round(pctUsed)}%・可變預算 ${money(a.var_budget)}</div>
       <div class="trio"><div><small>收入${a.income_actual ? "（已入帳）" : "（預估）"}</small><b class="amt-g">${money(a.income_actual || a.income_plan)}</b></div>
         <div><small>本月支出</small><b>${money(a.spent_total)}</b></div><div><small>固定支出</small><b>${money(a.fixed_total)}</b></div></div></div>`;
+
+    // 1.2 負債清零（從總覽搬來）
+    if (a.current) html += debtCard(debt);
 
     // 1.5 待確認：自動進來的帳（刷卡通知信），一鍵確認或點進去改
     const pend = a.pending || [];
@@ -734,6 +738,7 @@
         <div class="m">${md(t.spent_on)}・${esc(t.category || "")}${t.kind === "expense" ? ` <span class="ptag${t.pay_method === "信用卡" ? " cc" : ""}">${esc(t.pay_method || "現金")}</span>` : ""}${t.status === "pending" ? ` <span class="ptag pd">待確認</span>` : ""}</div>${invLine(t)}</div>
         <div class="a${t.kind === "income" ? " in" : ""}">${t.kind === "income" || t.amount < 0 ? "+" : "−"}${money(Math.abs(t.amount))}</div></div>`).join("") : `<div class="empty">這個月還沒有記帳。在 LINE 打「午餐 120」或按右下角＋。</div>`}</div>`;
     main.innerHTML = html;
+    bindDebt(debt, () => go(renderAcct));
 
     main.querySelectorAll("[data-m]").forEach((b) => b.onclick = () => { accMonth = b.dataset.m; go(renderAcct); });
     main.querySelectorAll("[data-grp]").forEach((b) => b.onclick = () => { const k = main.querySelector(`[data-kids="${b.dataset.grp}"]`); if (k) k.hidden = !k.hidden; });
@@ -873,14 +878,25 @@
     };
   }
 
+  let goId = 0;
   async function go(fn) {
+    goId++;
     try { await fn(); } catch (e) { main.innerHTML = `<div class="card err">讀取失敗：${esc(e.message)}<br>請從 LINE 秘書的「開啟網站」重新打開。</div>`; }
   }
   const tabs = { dash: renderDash, todo: renderTodo, acct: renderAcct, cal: renderCal, rec: renderRec, search: renderSearch };
+  const TITLES = { dash: "今天", todo: "待辦", cal: "行事曆", acct: "錢" };
+  const srch = document.getElementById("srch");
   document.querySelectorAll("nav button").forEach((b) => b.onclick = () => {
     document.querySelectorAll("nav button").forEach((x) => x.classList.toggle("on", x === b));
+    srch.classList.remove("on");
+    if (b.dataset.tab !== "dash") setHead(TITLES[b.dataset.tab]);
+    scrollTo(0, 0);
     go(tabs[b.dataset.tab]);
   });
+  srch.onclick = () => {
+    document.querySelectorAll("nav button").forEach((x) => x.classList.remove("on"));
+    srch.classList.add("on"); setHead("搜尋"); scrollTo(0, 0); go(renderSearch);
+  };
   // ---- 新增待辦（右下角＋） ----
   const fab = document.createElement("button");
   fab.className = "fab"; fab.textContent = "+"; fab.setAttribute("aria-label", "新增待辦");
