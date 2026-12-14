@@ -624,7 +624,7 @@
     // 1.6 帳戶：活存、現金、信用卡（照結帳日）、信貸
     const accts = a.accounts || [];
     const upLine = (us) => us.map((u) => `${md(u.date)} ${esc(u.name)} ${money(u.amount)}`).join("・");
-    if (accts.length) html += `<div class="card"><h2>帳戶 <span class="count">點一下更新</span></h2>${accts.map((x) => {
+    const acctRow = (x) => {
       let right = "", lines = [];
       if (x.kind === "bank" || x.kind === "cash") {
         right = x.now == null ? `<span class="count">填餘額 ›</span>` : money(x.now);
@@ -653,6 +653,21 @@
       return `<div class="cat acct" data-ac="${x.id}"><div class="ic">${{ bank: "🏦", cash: "💵", card: "💳", loan: "📉", stock: "📈" }[x.kind]}</div><div class="bd">
         <div class="nm"><span>${esc(x.name)}${x.card_last4 ? `<span class="tag">末四碼 ${esc(x.card_last4)}</span>` : ""}</span><span>${right}</span></div>
         ${lines.map((l) => `<div class="m">${l}</div>`).join("")}</div></div>`;
+    };
+    // LINE Bank 幾個戶頭合成一張，點開才看到（美花 2026-12-15）
+    const grp = (x) => /^LINE\s*Bank/i.test(x.name || "") && x.kind === "bank" ? "LINE Bank" : null;
+    const seen = new Set();
+    if (accts.length) html += `<div class="card"><h2>帳戶 <span class="count">點一下更新</span></h2>${accts.map((x) => {
+      const g = grp(x);
+      if (!g) return acctRow(x);
+      if (seen.has(g)) return "";
+      seen.add(g);
+      const kids = accts.filter((y) => grp(y) === g);
+      const tot = kids.reduce((n, y) => n + (Number(y.now) || 0), 0);
+      return `<div class="cat acct" data-grp="${esc(g)}" style="cursor:pointer"><div class="ic">🏦</div><div class="bd">
+        <div class="nm"><span>${esc(g)}</span><span>${money(tot)}</span></div>
+        <div class="m">${kids.map((y) => esc(y.name.replace(/^LINE\s*Bank\s*/i, ""))).join("・")} <span class="count">點開 ›</span></div></div></div>
+        <div data-kids="${esc(g)}" hidden style="padding-left:18px">${kids.map(acctRow).join("")}</div>`;
     }).join("")}</div>`;
 
     // 1.7 急用金存錢罐（獎金超過保底的一半自動存進來）
@@ -721,6 +736,7 @@
     main.innerHTML = html;
 
     main.querySelectorAll("[data-m]").forEach((b) => b.onclick = () => { accMonth = b.dataset.m; go(renderAcct); });
+    main.querySelectorAll("[data-grp]").forEach((b) => b.onclick = () => { const k = main.querySelector(`[data-kids="${b.dataset.grp}"]`); if (k) k.hidden = !k.hidden; });
     main.querySelectorAll("[data-bud]").forEach((el) => el.onclick = async () => {
       const v = prompt(`${el.dataset.bud} 每月預算改成多少？`, el.dataset.amt);
       if (v === null) return;
