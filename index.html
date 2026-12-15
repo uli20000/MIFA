@@ -289,7 +289,7 @@
     return `<div class="item"><div class="t">${esc(e.title)}</div><div class="m">📅 ${withDate ? `${s.md}（${s.wd}）` : ""}${time}${e.location ? ` ・ 📍${esc(e.location)}` : ""}</div></div>`;
   };
   const tdHtml = (t) => {
-    const tag = t.urgent && t.important ? "🔴" : t.important ? "🟠" : t.urgent ? "🟡" : "⚪";
+    const tag = ["🔴", "🟠", "🟡", "⚪"][rank(t)];
     const bits = [];
     if (t.due_date) bits.push(`期限 ${md(t.due_date)}（${wdOf(t.due_date)}）`);
     if (t.waiting_on) bits.push(`⏳ 等 ${esc(t.waiting_on)}`);
@@ -301,8 +301,12 @@
 
   // ---- 待辦（今天・本週・等待中，可打勾） ----
   const addDays = (d, n) => new Date(new Date(d+"T00:00:00Z").getTime() + n*86400e3).toISOString().slice(0,10);
-  const rank = (t) => (t.urgent && t.important ? 0 : t.important ? 1 : t.urgent ? 2 : 3);
-  const byRank = (a, b) => rank(a) - rank(b) || (a.due_date ?? "9999").localeCompare(b.due_date ?? "9999") || a.created_at.localeCompare(b.created_at);
+  // 快到期的排前面（跟 LINE 一樣）：過期和今天 → 明後天 → 其他；同一天重要的先。緊急每次照日期算
+  const tpe = (n = 0) => new Date(Date.now() + 8*3600e3 + n*86400e3).toISOString().slice(0,10);
+  const isUrg = (t) => t.urgent || (!!t.due_date && t.due_date <= tpe(2));
+  const rank = (t) => (isUrg(t) && t.important ? 0 : t.important ? 1 : isUrg(t) ? 2 : 3);
+  const dayOf = (t) => { const d = t.due_date ?? "9999"; return d <= tpe() ? tpe() : t.urgent && d > tpe(1) ? tpe(1) : d; };
+  const byRank = (a, b) => dayOf(a).localeCompare(dayOf(b)) || Number(b.important) - Number(a.important) || (a.due_date ?? "9999").localeCompare(b.due_date ?? "9999") || a.created_at.localeCompare(b.created_at);
   let openOrig = new Set();
   async function renderTodo() {
     if (!main.querySelector(".todo")) main.innerHTML = `<div class="card empty">載入中…</div>`;
@@ -319,7 +323,7 @@
       else g.later.push(t);
     });
     const row = (t) => {
-      const tag = t.urgent && t.important ? "🔴" : t.important ? "🟠" : t.urgent ? "🟡" : "";
+      const tag = ["🔴", "🟠", "🟡", ""][rank(t)];
       const bits = [];
       if (t.due_date) bits.push(t.due_date < today && !t.done_at ? `<span class="err">已過期 ${md(t.due_date)}</span>` : `期限 ${md(t.due_date)}（${wdOf(t.due_date)}）`);
       if (t.waiting_on) bits.push(`⏳ 等 ${esc(t.waiting_on)}`);
@@ -336,8 +340,8 @@
         ${f && openOrig.has(t.id) ? `<div class="orig">${esc(f.text)}</div>` : ""}</div></div>`;
     };
     const sec = (title, items, empty) => `<div class="card"><h2>${title} <span class="count">${items.length}</span></h2>${items.length ? items.map(row).join("") : `<div class="empty">${empty}</div>`}</div>`;
-    const quad = (t) => (t.urgent && t.important ? 0 : t.important ? 1 : t.urgent ? 2 : 3);
-    const qopen = d.open.filter((t) => !t.waiting_on);
+    const quad = rank;
+    const qopen = d.open.filter((t) => !t.waiting_on).sort(byRank);
     const Q = [["重要又緊急", 0], ["重要不緊急", 1], ["緊急不重要", 2], ["其他", 3]];
     main.innerHTML =
       `<div class="card"><h2>四象限 <span class="count">${qopen.length}・點格子看全部</span></h2><div class="quad">${Q.map(([name, i]) => {
@@ -423,7 +427,7 @@
 
     // 2. 今天
     html += `<section><h3>今天${auto && focus.length ? `<span>金秘書先幫妳挑好</span>` : ""}</h3>${focus.length ? focus.map(row).join("") : `<div class="empty">沒有待辦，好好休息。</div>`}</section>`;
-    const rest = open.filter((t) => t.due_date && t.due_date < today && !focus.some((f) => f.id === t.id)).sort((a, b) => a.due_date.localeCompare(b.due_date));
+    const rest = open.filter((t) => t.due_date && t.due_date < today && !focus.some((f) => f.id === t.id)).sort(byRank);
     if (rest.length) html += `<section><h3>也過期了<span>${rest.length} 件</span></h3>${rest.map(row).join("")}</section>`;
 
     // 3. 接下來（7 天內的行程和期限）
@@ -433,7 +437,7 @@
       const dl = ds === today ? "今天" : ds === addDays(today, 1) ? "明天" : "週" + wdOf(ds);
       d.events.filter((e) => tp(e.starts_at).date === ds).sort((a, b) => (b.all_day - a.all_day) || a.starts_at.localeCompare(b.starts_at))
         .forEach((e) => { if (ds === today && !e.all_day && e.ends_at && new Date(e.ends_at) < new Date()) return; nx.push(`<div class="nx"><span>${dl}</span><div>${e.all_day ? "" : tp(e.starts_at).hm + "　"}${esc(e.title)}${e.location ? ` <em>${esc(e.location)}</em>` : ""}</div></div>`); });
-      if (ds > today) open.filter((t) => t.due_date === ds).forEach((t) => nx.push(`<div class="nx"><span>${dl}</span><div>${esc(t.title)} <em>期限</em></div></div>`));
+      if (ds > today) open.filter((t) => t.due_date === ds).sort(byRank).forEach((t) => nx.push(`<div class="nx"><span>${dl}</span><div>${esc(t.title)} <em>期限</em></div></div>`));
     });
     const chase = waiting.filter((t) => ago(t.created_at) >= 3);
     if (chase.length) nx.push(`<div class="nx" data-go="todo"><span>該追</span><div>${chase.map((t) => esc(t.title)).join("、")} <em>等 ${chase.length} 件 ›</em></div></div>`);
