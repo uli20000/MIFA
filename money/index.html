@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<!-- 不放 manifest：iOS 加入主畫面要沿用目前網址（# 後面帶通行碼），manifest 的 start_url 會把它蓋掉 -->
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="記帳">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f5f6f1">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<title>記帳</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main id="main"></main>
+<nav id="nav" hidden></nav>
+<script src="../config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
